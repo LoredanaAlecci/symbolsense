@@ -2,18 +2,19 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { fitViewport, resizeViewport, zoomAt, type Frame, type Viewport } from "@/lib/viewport";
-import { paintPhoto } from "./paint-photo";
+import type { Stroke } from "@/lib/strokes";
+import { paintScene } from "./paint-scene";
 
 export type ViewportUpdate = (viewport: Viewport, frame: Frame) => Viewport;
 
 const pixelRatio = () => window.devicePixelRatio || 1;
 
 /**
- * Draws `photo` on a canvas that fills its container, through a zoomable
- * viewport. The viewport lives in a ref and is redrawn at most once per
- * frame, so gestures never re-render React.
+ * Draws `photo` and its marks on a canvas that fills its container, through
+ * a zoomable viewport. The viewport lives in a ref and is redrawn at most
+ * once per frame, so gestures never re-render React.
  */
-export function useViewport(photo: HTMLCanvasElement) {
+export function useViewport(photo: HTMLCanvasElement, strokes: () => readonly Stroke[]) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewportRef = useRef<Viewport | null>(null);
@@ -25,9 +26,9 @@ export function useViewport(photo: HTMLCanvasElement) {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (context && viewportRef.current) {
-      paintPhoto(context, context.canvas, photo, viewportRef.current, pixelRatio());
+      paintScene(context, context.canvas, photo, strokes(), viewportRef.current, pixelRatio());
     }
-  }, [photo]);
+  }, [photo, strokes]);
 
   const requestDraw = useCallback(() => {
     if (!drawRequestRef.current) {
@@ -82,5 +83,10 @@ export function useViewport(photo: HTMLCanvasElement) {
 
   const fit = useCallback(() => update((_viewport, frame) => fitViewport(frame)), [update]);
 
-  return { containerRef, canvasRef, update, zoomBy, fit };
+  /** Runs `use` with the current viewport and frame, once the canvas has been measured. */
+  const withView = useCallback((use: (viewport: Viewport, frame: Frame) => void) => {
+    if (viewportRef.current && frameRef.current) use(viewportRef.current, frameRef.current);
+  }, []);
+
+  return { containerRef, canvasRef, update, zoomBy, fit, withView, requestDraw };
 }

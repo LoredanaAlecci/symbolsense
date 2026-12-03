@@ -2,16 +2,16 @@
 
 import { useEffect, type RefObject } from "react";
 import {
-  applyGesture,
   idleGesture,
   isTracked,
   pointerDown,
   pointerMove,
   pointerUp,
+  type GestureStep,
   type PointerInput,
 } from "@/lib/gestures";
 import { zoomAt, type Point } from "@/lib/viewport";
-import type { ViewportUpdate } from "./use-viewport";
+import { runGestureEffect, type GestureTargets } from "./run-gesture-effect";
 
 const WHEEL_ZOOM_SPEED = 0.002;
 const WHEEL_LINE_HEIGHT = 16;
@@ -19,6 +19,12 @@ const WHEEL_LINE_HEIGHT = 16;
 function localPoint(canvas: HTMLCanvasElement, event: MouseEvent): Point {
   const rect = canvas.getBoundingClientRect();
   return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+
+/** Every position the pointer went through since the last event. */
+function pathPoints(canvas: HTMLCanvasElement, event: PointerEvent): Point[] {
+  const coalesced = event.getCoalescedEvents?.() ?? [];
+  return (coalesced.length > 0 ? coalesced : [event]).map((each) => localPoint(canvas, each));
 }
 
 function wheelFactor(event: WheelEvent): number {
@@ -31,9 +37,9 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /** Connects the canvas's pointer, wheel and keyboard events to the gesture state machine. */
-export function useViewportGestures(
+export function useCanvasGestures(
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  update: (change: ViewportUpdate) => void,
+  targets: GestureTargets,
 ) {
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -51,33 +57,30 @@ export function useViewportGestures(
       spaceHeld,
     });
 
-    const showGrab = () => {
+    function apply({ state, effect }: GestureStep, points: () => readonly Point[]) {
+      gesture = state;
+      if (effect) runGestureEffect(effect, targets, points());
       target.style.cursor = gesture.pan ? "grabbing" : "";
-    };
+    }
 
     function onPointerDown(event: PointerEvent) {
-      gesture = pointerDown(gesture, input(event));
+      apply(pointerDown(gesture, input(event)), () => []);
       if (isTracked(gesture, event.pointerId)) target.setPointerCapture(event.pointerId);
-      showGrab();
     }
 
     function onPointerMove(event: PointerEvent) {
-      const result = pointerMove(gesture, input(event));
-      gesture = result.state;
-      const { effect } = result;
-      if (effect) update((viewport, frame) => applyGesture(viewport, effect, frame));
+      apply(pointerMove(gesture, input(event)), () => pathPoints(target, event));
     }
 
     function onPointerEnd(event: PointerEvent) {
-      gesture = pointerUp(gesture, event.pointerId);
-      showGrab();
+      apply(pointerUp(gesture, event.pointerId, event.type === "pointercancel"), () => []);
     }
 
     function onWheel(event: WheelEvent) {
       event.preventDefault();
       const factor = wheelFactor(event);
       const focus = localPoint(target, event);
-      update((viewport, frame) => zoomAt(viewport, factor, focus, frame));
+      targets.update((viewport, frame) => zoomAt(viewport, factor, focus, frame));
     }
 
     const onContextMenu = (event: Event) => event.preventDefault();
@@ -116,5 +119,5 @@ export function useViewportGestures(
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, [canvasRef, update]);
+  }, [canvasRef, targets]);
 }
