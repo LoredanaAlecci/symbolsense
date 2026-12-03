@@ -146,6 +146,13 @@ Petición (JSON):
 Reglas: la imagen debe ser JPEG o PNG y ocupar 4 MB como máximo una vez decodificada.
 `question` y `note` solo tienen sentido en el modo `symbol`.
 
+Los ejemplos se piden con `exampleId` (`"example-1"` … `"example-3"`) en lugar de `image`, sin
+`question` ni `note`: `{ "exampleId": "example-1", "mode": "symbol", "language": "en", "level": "beginner" }`.
+
+En las respuestas, `pitfall` es la confusión típica (opcional) y `otherFormulasDetected` indica
+que hay más fórmulas en la foto (para el aviso de 4.4). En el modo `full` con trazo, la marca
+indica qué fórmula explicar.
+
 Respuesta (200). Es una unión discriminada por `status`:
 
 ```json
@@ -161,7 +168,7 @@ Respuesta (200). Es una unión discriminada por `status`:
     "howToRead": "\"x bar\"",
     "meaning": "The sample mean: the average of your data points.",
     "answer": "Respuesta a la pregunta o a la nota, si las hubo",
-    "note": "Don't confuse it with μ, the population mean."
+    "pitfall": "Don't confuse it with μ, the population mean."
   },
   "source": "ai" | "cache" | "example"
 }
@@ -173,7 +180,8 @@ Respuesta (200). Es una unión discriminada por `status`:
   "formulaLatex": "...",
   "context": "...",
   "summary": "...",
-  "symbols": [ { "latex": "...", "name": "...", "howToRead": "...", "meaning": "...", "note": "..." } ],
+  "symbols": [ { "latex": "...", "name": "...", "howToRead": "...", "meaning": "...", "pitfall": "..." } ],
+  "otherFormulasDetected": false,
   "source": "ai" | "cache" | "example"
 }
 
