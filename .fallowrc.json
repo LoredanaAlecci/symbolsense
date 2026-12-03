@@ -1,0 +1,11 @@
+{
+  // This file is JSONC: fallow reads these comments; generic JSON tools may not.
+  "$schema": "./node_modules/fallow/schema.json",
+  // Used outside of imports: the Tailwind loader is referenced by name in
+  // next.config.ts, and fallow itself runs through `npx fallow`.
+  "ignoreDependencies": ["@tailwindcss/turbopack", "fallow"],
+  "duplicates": {
+    // Hide pair-only clones; lower to 2 to report every duplicate pair.
+    "minOccurrences": 3
+  }
+}
