@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type ChangeEvent } from "react";
 import { toJpegDataUrl } from "@/lib/image/encode";
 import { loadPhoto } from "@/lib/image/load-photo";
+import { MarkingCanvas } from "./MarkingCanvas";
 import { photoErrorMessage, statusText, type PickerState } from "./photo-status";
 
 // Provisional picker to check photo preparation; step 6 turns it into the real one.
@@ -18,7 +18,7 @@ export function PhotoPicker() {
     try {
       const canvas = await loadPhoto(file);
       const dataUrl = toJpegDataUrl(canvas);
-      setState({ status: "ready", dataUrl, width: canvas.width, height: canvas.height });
+      setState({ status: "ready", photo: canvas, dataUrl });
     } catch (error) {
       setState({ status: "error", message: photoErrorMessage(error) });
     }
@@ -35,16 +35,7 @@ export function PhotoPicker() {
         {statusText(state)}
       </p>
 
-      {state.status === "ready" && (
-        <Image
-          src={state.dataUrl}
-          alt="Your prepared photo"
-          width={state.width}
-          height={state.height}
-          unoptimized
-          className="h-auto w-full rounded-lg"
-        />
-      )}
+      {state.status === "ready" && <MarkingCanvas photo={state.photo} />}
     </section>
   );
 }

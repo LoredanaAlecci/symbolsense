@@ -3,7 +3,7 @@ import { decodedByteLength } from "@/lib/schemas";
 
 export type PickerState =
   | { status: "idle" | "loading" }
-  | { status: "ready"; dataUrl: string; width: number; height: number }
+  | { status: "ready"; photo: HTMLCanvasElement; dataUrl: string }
   | { status: "error"; message: string };
 
 const ERROR_MESSAGES = {
@@ -28,7 +28,7 @@ export function statusText(state: PickerState): string {
       return state.message;
     case "ready": {
       const kilobytes = Math.round(decodedByteLength(state.dataUrl) / 1024);
-      return `${state.width} × ${state.height} · ${kilobytes} KB`;
+      return `${state.photo.width} × ${state.photo.height} · ${kilobytes} KB`;
     }
   }
 }

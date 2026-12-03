@@ -33,7 +33,8 @@ describe("statusText", () => {
 
   it("shows the final size and weight", () => {
     const dataUrl = `data:image/jpeg;base64,${Buffer.alloc(2048).toString("base64")}`;
-    expect(statusText({ status: "ready", dataUrl, width: 1600, height: 512 })).toBe(
+    const photo = { width: 1600, height: 512 } as HTMLCanvasElement;
+    expect(statusText({ status: "ready", photo, dataUrl })).toBe(
       "1600 × 512 · 2 KB",
     );
   });
