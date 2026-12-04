@@ -1,22 +1,60 @@
 @import "tailwindcss";
 
+/* Colour tokens: every component uses these, so light and dark stay consistent. */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --foreground: #18181b;
+  --muted: #52525b;
+  --border: #d4d4d8;
+  --surface: #f4f4f5;
+  --primary: #18181b;
+  --primary-foreground: #ffffff;
+  --danger: #b91c1c;
+  color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
-    --foreground: #ededed;
+    --foreground: #f4f4f5;
+    --muted: #a1a1aa;
+    --border: #3f3f46;
+    --surface: #18181b;
+    --primary: #f4f4f5;
+    --primary-foreground: #18181b;
+    --danger: #f87171;
   }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* A clear focus outline for keyboard users only. */
+@utility focus-ring {
+  &:focus-visible,
+  &:has(:focus-visible) {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+}
+
+/* Large, thumb-friendly buttons. */
+@utility button-primary {
+  @apply focus-ring flex h-14 w-full cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition-opacity active:opacity-80;
+}
+
+@utility button-secondary {
+  @apply focus-ring flex h-14 w-full cursor-pointer items-center justify-center rounded-full border border-border px-6 text-base font-semibold text-foreground transition-colors active:bg-surface disabled:cursor-default disabled:opacity-40;
 }
 
 body {

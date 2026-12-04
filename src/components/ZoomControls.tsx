@@ -6,7 +6,7 @@ interface ZoomControlsProps {
 }
 
 const buttonClass =
-  "flex h-11 min-w-11 items-center justify-center rounded-full bg-white/90 px-3 text-lg font-medium text-zinc-900 shadow-md backdrop-blur focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-800/90 dark:text-zinc-100 dark:focus-visible:outline-zinc-100";
+  "focus-ring flex h-11 min-w-11 items-center justify-center rounded-full bg-background/90 px-3 text-lg font-medium text-foreground shadow-md backdrop-blur";
 
 /** Zoom buttons: the keyboard and mouse alternative to pinching. */
 export function ZoomControls({ onZoom, onFit }: ZoomControlsProps) {

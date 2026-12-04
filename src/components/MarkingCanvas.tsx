@@ -16,7 +16,7 @@ export function MarkingCanvas({ photo }: MarkingCanvasProps) {
     <div className="flex w-full flex-col gap-4">
       <div
         ref={containerRef}
-        className="relative h-[65svh] w-full touch-none overflow-hidden overscroll-contain rounded-xl bg-zinc-100 select-none [-webkit-touch-callout:none] dark:bg-zinc-900"
+        className="relative h-[62svh] w-full touch-none overflow-hidden overscroll-contain rounded-xl bg-surface select-none [-webkit-touch-callout:none]"
       >
         <canvas
           ref={canvasRef}

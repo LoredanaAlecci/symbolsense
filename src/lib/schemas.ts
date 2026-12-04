@@ -27,8 +27,8 @@ const imageSchema = z
     { message: "Image must be a base64 JPEG or PNG data URL" },
   );
 
-const languageSchema = z.enum(["en", "nb", "es"]);
-const levelSchema = z.enum(["beginner", "intermediate"]);
+export const languageSchema = z.enum(["en", "nb", "es"]);
+export const levelSchema = z.enum(["beginner", "intermediate"]);
 const modeSchema = z.enum(["symbol", "full"]);
 
 const preferences = { language: languageSchema, level: levelSchema };

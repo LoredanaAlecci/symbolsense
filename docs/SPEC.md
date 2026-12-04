@@ -40,11 +40,10 @@ Es una sola página que cambia de estado. No hay navegación entre páginas.
 ### 4.1 Inicio
 
 - Nombre de la app y una frase: "Snap a formula. Circle a symbol. Get it."
-- Dos botones grandes:
-  - **"Take a photo"**: abre la cámara trasera directamente en el móvil
-    (`<input type="file" accept="image/*" capture="environment">`).
-  - **"Choose from gallery"**: abre el selector de imágenes. En el ordenador también se puede
-    arrastrar una imagen.
+- Un botón grande, **"Add a photo"** (`<input type="file" accept="image/*">`): en el móvil abre
+  el menú del sistema, que ya ofrece la cámara y la galería (desde una web no se puede abrir solo
+  la galería, así que un segundo botón de cámara sería redundante). En el ordenador abre el
+  selector de archivos y también se puede arrastrar una imagen.
 - **"Try an example"**: 3 fotos de ejemplo (ver 5.4) para probar sin cámara.
 - Selectores discretos (por ejemplo, en un menú de ajustes): idioma de la explicación
   (English / Norsk bokmål / Español) y nivel (Beginner / Intermediate). Se recuerdan en
@@ -246,7 +245,7 @@ la cuota**:
 
 ## 7. Criterios de "terminado" de la versión 1
 
-- [ ] En el móvil, "Take a photo" abre la cámara y "Choose from gallery" abre la galería.
+- [ ] En el móvil, "Add a photo" permite hacer una foto con la cámara o elegirla de la galería.
 - [ ] Se puede ampliar la foto, rodear un símbolo con el dedo, deshacer y borrar.
 - [ ] Rodear un símbolo devuelve una explicación breve y correcta de ese símbolo concreto.
 - [ ] "Explain everything" funciona con y sin trazo.
