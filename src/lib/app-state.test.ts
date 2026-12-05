@@ -38,3 +38,31 @@ describe("appReducer", () => {
     expect(state).toEqual({ screen: "loading" });
   });
 });
+
+describe("explaining", () => {
+  const request = {
+    image: "data:image/jpeg;base64,AAAA",
+    mode: "full",
+    language: "en",
+  } as const;
+
+  it("shows the request preview with the same photo", () => {
+    expect(appReducer({ screen: "marking", photo }, { type: "explain", request })).toEqual({
+      screen: "preview",
+      photo,
+      request,
+    });
+  });
+
+  it("goes back to marking the same photo", () => {
+    expect(appReducer({ screen: "preview", photo, request }, { type: "back-to-marking" })).toEqual({
+      screen: "marking",
+      photo,
+    });
+  });
+
+  it("ignores explain and back outside their screens", () => {
+    expect(appReducer(initialAppState, { type: "explain", request })).toBe(initialAppState);
+    expect(appReducer(initialAppState, { type: "back-to-marking" })).toBe(initialAppState);
+  });
+});

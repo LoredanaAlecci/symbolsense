@@ -52,5 +52,14 @@ export function useMarking(photo: HTMLCanvasElement) {
     requestDraw();
   }, [clearStrokes, requestDraw]);
 
-  return { containerRef, canvasRef, zoomBy, fit, markCount: strokes.count, undo, clear };
+  return {
+    containerRef,
+    canvasRef,
+    zoomBy,
+    fit,
+    markCount: strokes.count,
+    getStrokes: strokes.finishedStrokes,
+    undo,
+    clear,
+  };
 }

@@ -7,8 +7,11 @@ import { HomeScreen } from "./HomeScreen";
 import { LoadingScreen } from "./LoadingScreen";
 import { MarkingScreen } from "./MarkingScreen";
 import { photoErrorMessage } from "./photo-error-message";
+import { RequestPreview } from "./RequestPreview";
 
-/** The single page: home → loading → marking. */
+/** The single page: home → loading → marking → preview. */
+// One branch per screen; the transitions themselves are tested in appReducer.
+// fallow-ignore-next-line complexity
 export function SymbolSenseApp() {
   const [state, dispatch] = useReducer(appReducer, initialAppState);
 
@@ -27,6 +30,14 @@ export function SymbolSenseApp() {
     case "loading":
       return <LoadingScreen />;
     case "marking":
-      return <MarkingScreen photo={state.photo} onRetake={() => dispatch({ type: "retake" })} />;
+      return (
+        <MarkingScreen
+          photo={state.photo}
+          onRetake={() => dispatch({ type: "retake" })}
+          onExplain={(request) => dispatch({ type: "explain", request })}
+        />
+      );
+    case "preview":
+      return <RequestPreview request={state.request} onBack={() => dispatch({ type: "back-to-marking" })} />;
   }
 }

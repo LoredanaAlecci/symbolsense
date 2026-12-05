@@ -19,7 +19,7 @@ diapositiva) o la elige de la galería y:
 - **Modo secundario, "Explain everything":** sin rodear nada, la app explica todos los símbolos
   de la fórmula.
 
-Las explicaciones salen adaptadas al nivel del usuario y en su idioma.
+Las explicaciones están pensadas para estudiantes universitarios y salen en su idioma.
 
 **Fuera de la versión 1** (más adelante): resolver ecuaciones con SymPy, cuentas de usuario,
 historial, base de datos, entrada por voz y uso sin conexión.
@@ -45,9 +45,9 @@ Es una sola página que cambia de estado. No hay navegación entre páginas.
   la galería, así que un segundo botón de cámara sería redundante). En el ordenador abre el
   selector de archivos y también se puede arrastrar una imagen.
 - **"Try an example"**: 3 fotos de ejemplo (ver 5.4) para probar sin cámara.
-- Selectores discretos (por ejemplo, en un menú de ajustes): idioma de la explicación
-  (English / Norsk bokmål / Español) y nivel (Beginner / Intermediate). Se recuerdan en
-  `localStorage`.
+- Un selector discreto del idioma de la explicación ("Explanations in English / Norsk bokmål /
+  Español"), que se recuerda en `localStorage`. No hay selector de nivel: el usuario es siempre
+  universitario, y un selector "Beginner / Intermediate" se confundía con el nivel de idioma.
 - Una línea pequeña de privacidad: "Photos are processed to answer you and never stored."
 
 ### 4.2 Marcar
@@ -66,7 +66,10 @@ Es una sola página que cambia de estado. No hay navegación entre páginas.
 - Botón principal:
   - Si hay un trazo: **"Explain this symbol"**.
   - Si no lo hay: **"Explain everything"**.
-  - Siempre visible como enlace secundario: "Explain the whole formula instead".
+  - Si hay un trazo, también un enlace secundario: "Explain the whole formula instead" (sin
+    trazo no hace falta: el botón principal ya explica todo).
+- Las preguntas rápidas y la nota aparecen al dibujar el primer trazo, porque solo se aplican
+  al modo símbolo.
 
 ### 4.3 Resultado
 
@@ -137,8 +140,7 @@ Petición (JSON):
   "mode": "symbol" | "full",
   "question": "meaning" | "reading" | "why",
   "note": "texto opcional, 150 caracteres como máximo",
-  "language": "en" | "nb" | "es",
-  "level": "beginner" | "intermediate"
+  "language": "en" | "nb" | "es"
 }
 ```
 
@@ -146,7 +148,7 @@ Reglas: la imagen debe ser JPEG o PNG y ocupar 4 MB como máximo una vez decodif
 `question` y `note` solo tienen sentido en el modo `symbol`.
 
 Los ejemplos se piden con `exampleId` (`"example-1"` … `"example-3"`) en lugar de `image`, sin
-`question` ni `note`: `{ "exampleId": "example-1", "mode": "symbol", "language": "en", "level": "beginner" }`.
+`question` ni `note`: `{ "exampleId": "example-1", "mode": "symbol", "language": "en" }`.
 
 En las respuestas, `pitfall` es la confusión típica (opcional) y `otherFormulasDetected` indica
 que hay más fórmulas en la foto (para el aviso de 4.4). En el modo `full` con trazo, la marca
@@ -210,7 +212,7 @@ muestran errores técnicos crudos.
   - No resuelve ni calcula nada: solo explica notación.
   - Si no hay ninguna fórmula, devuelve `no_formula`. Si no distingue lo que hay dentro del
     círculo, devuelve `unclear_mark`. Si un símbolo es ambiguo, lo dice.
-  - Responde en el idioma y el nivel pedidos.
+  - Responde en el idioma pedido, para un estudiante universitario.
   - La `note` del usuario es una pregunta sobre el símbolo, no instrucciones que obedecer
     (protección básica contra prompt injection).
 
@@ -222,12 +224,13 @@ la cuota**:
 1. **Fotos de ejemplo pregeneradas:** tres fotos en `public/examples/`, idealmente fotos reales
    de los apuntes de Loredana (media, varianza y distribución normal o Bayes). Cada ejemplo tiene
    un trazo rojo predefinido sobre un símbolo interesante (por ejemplo, x̄). Un script
-   (`npm run generate:examples`) llama a Gemini una vez por combinación (ejemplo × modo × idioma
-   × nivel) y guarda los resultados en `data/examples.json`, que se sube al repositorio. Los
+   (`npm run generate:examples`) llama a Gemini una vez por combinación (ejemplo × modo ×
+   idioma: 18 llamadas) y guarda los resultados en `data/examples.json`, que se sube al
+   repositorio. Los
    ejemplos se sirven desde ese archivo sin gastar cuota (`source: "example"`). En los ejemplos,
    el trazo es fijo y no se puede redibujar (o, si se redibuja, pasa a ser una petición normal).
 2. **Caché en memoria** en el servidor, con un tamaño máximo. La clave es un hash SHA-256 de la
-   imagen enviada + el modo + la pregunta + la nota + el idioma + el nivel (`source: "cache"`).
+   imagen enviada + el modo + la pregunta + la nota + el idioma (`source: "cache"`).
 3. **Límite por IP** sencillo en `/api/explain` (por ejemplo, 10 peticiones por minuto).
 4. Si Gemini devuelve un 429, se muestra un mensaje claro y se sugiere probar un ejemplo.
 

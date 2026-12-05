@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Largest image the API accepts, measured after base64 decoding. */
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
-const NOTE_MAX_LENGTH = 150;
+export const NOTE_MAX_LENGTH = 150;
 
 const IMAGE_DATA_URL = /^data:image\/(?:jpeg|png);base64,([A-Za-z0-9+/]+={0,2})$/;
 
@@ -28,16 +28,16 @@ const imageSchema = z
   );
 
 export const languageSchema = z.enum(["en", "nb", "es"]);
-export const levelSchema = z.enum(["beginner", "intermediate"]);
 const modeSchema = z.enum(["symbol", "full"]);
+export const questionSchema = z.enum(["meaning", "reading", "why"]);
 
-const preferences = { language: languageSchema, level: levelSchema };
+const preferences = { language: languageSchema };
 
 const symbolPhotoRequestSchema = z.object({
   ...preferences,
   mode: z.literal("symbol"),
   image: imageSchema,
-  question: z.enum(["meaning", "reading", "why"]).default("meaning"),
+  question: questionSchema.default("meaning"),
   note: z
     .string()
     .trim()
@@ -64,6 +64,8 @@ export const explainRequestSchema = z.union([
   symbolPhotoRequestSchema,
   fullPhotoRequestSchema,
 ]);
+
+export type ExplainRequest = z.infer<typeof explainRequestSchema>;
 
 const symbolExplanationSchema = z.object({
   latex: z.string().min(1),

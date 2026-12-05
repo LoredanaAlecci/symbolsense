@@ -23,7 +23,7 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
-/** Explanation language and level, remembered in localStorage. */
+/** Explanation language, remembered in localStorage. */
 export function useSettings() {
   // The raw string is the snapshot: it is stable, so React re-renders only on real changes.
   const stored = useSyncExternalStore(subscribe, readStored, () => null);

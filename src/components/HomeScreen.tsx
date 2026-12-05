@@ -1,7 +1,7 @@
 "use client";
 
 import { AddPhotoButton } from "./AddPhotoButton";
-import { SettingsMenu } from "./SettingsMenu";
+import { LanguageSelect } from "./LanguageSelect";
 import { useImageDrop } from "./use-image-drop";
 
 interface HomeScreenProps {
@@ -30,7 +30,7 @@ export function HomeScreen({ error, onFile }: HomeScreenProps) {
           </p>
         )}
         <AddPhotoButton onFile={onFile} />
-        <SettingsMenu />
+        <LanguageSelect />
         <p className="text-center text-xs text-muted">Photos are processed to answer you and never stored.</p>
       </div>
 

@@ -47,8 +47,10 @@ export function useStrokes() {
     draftRef.current = null;
   }, []);
 
+  const finishedStrokes = useCallback(() => strokesRef.current, []);
+
   const undo = useCallback(() => commit(strokesRef.current.slice(0, -1)), [commit]);
   const clear = useCallback(() => commit([]), [commit]);
 
-  return { count, visibleStrokes, start, extend, end, cancel, undo, clear };
+  return { count, visibleStrokes, finishedStrokes, start, extend, end, cancel, undo, clear };
 }

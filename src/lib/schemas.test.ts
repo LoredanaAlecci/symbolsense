@@ -9,7 +9,7 @@ import {
 const JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
 const PNG = "data:image/png;base64,iVBORw0KGgo=";
 
-const prefs = { language: "en", level: "beginner" } as const;
+const prefs = { language: "en" } as const;
 
 describe("explainRequestSchema", () => {
   it("accepts a symbol request and defaults the question", () => {
@@ -20,7 +20,6 @@ describe("explainRequestSchema", () => {
   it("accepts a PNG image and an explicit question", () => {
     const result = explainRequestSchema.parse({
       language: "nb",
-      level: "intermediate",
       mode: "symbol",
       image: PNG,
       question: "why",
@@ -68,7 +67,6 @@ describe("explainRequestSchema rejections", () => {
   it.each([
     ["an unknown example", { ...prefs, mode: "symbol", exampleId: "example-9" }],
     ["an unknown language", { ...prefs, language: "fr", mode: "full", image: JPEG }],
-    ["an unknown level", { ...prefs, level: "expert", mode: "full", image: JPEG }],
     ["an unknown mode", { ...prefs, mode: "solve", image: JPEG }],
     ["an unknown question", { ...prefs, mode: "symbol", image: JPEG, question: "solve" }],
     ["a missing image", { ...prefs, mode: "symbol" }],
