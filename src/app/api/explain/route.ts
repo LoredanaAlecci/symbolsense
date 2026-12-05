@@ -1,9 +1,17 @@
 import { AiBadResponseError, AiRateLimitError, explainPhoto } from "@/lib/ai/gemini";
 import { apiError } from "@/lib/api-errors";
-import { decodedByteLength, explainRequestSchema, MAX_IMAGE_BYTES } from "@/lib/schemas";
+import { cacheKey, createResponseCache } from "@/lib/cache";
+import { decodedByteLength, explainRequestSchema, type ExplainResponse, MAX_IMAGE_BYTES } from "@/lib/schemas";
 
 // Base64 grows data by 4/3; the rest of the JSON is tiny. Checked before reading the body.
 const MAX_BODY_BYTES = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 16 * 1024;
+
+// Lives in this server's memory: lost on restart, not shared between instances.
+const cache = createResponseCache(100);
+
+function fromCache(response: ExplainResponse): ExplainResponse {
+  return response.status === "ok" ? { ...response, source: "cache" } : response;
+}
 
 // The error's type and HTTP status (Gemini's ApiError has one), never its message:
 // messages can echo parts of the request.
@@ -34,8 +42,14 @@ export async function POST(request: Request): Promise<Response> {
   if ("exampleId" in explainRequest) return apiError("invalid_request");
   if (decodedByteLength(explainRequest.image) > MAX_IMAGE_BYTES) return apiError("image_too_large");
 
+  const key = cacheKey(explainRequest);
+  const cached = cache.get(key);
+  if (cached) return Response.json(fromCache(cached));
+
   try {
-    return Response.json(await explainPhoto(explainRequest));
+    const response = await explainPhoto(explainRequest);
+    cache.set(key, response);
+    return Response.json(response);
   } catch (error) {
     if (error instanceof AiRateLimitError) return apiError("rate_limited");
     if (error instanceof AiBadResponseError) return apiError("bad_ai_response");

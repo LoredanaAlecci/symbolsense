@@ -254,6 +254,12 @@ la cuota**:
    el trazo es fijo y no se puede redibujar (o, si se redibuja, pasa a ser una petición normal).
 2. **Caché en memoria** en el servidor, con un tamaño máximo. La clave es un hash SHA-256 de la
    imagen enviada + el modo + la pregunta + la nota + el idioma (`source: "cache"`).
+   - Guarda como máximo 100 respuestas; al llenarse, borra la que lleva más tiempo sin usarse.
+   - Solo guarda el hash y la respuesta, nunca la foto.
+   - Guarda las respuestas válidas de la IA (también `no_formula` y `unclear_mark`), nunca los
+     errores.
+   - Vive en la memoria de cada servidor: se pierde al reiniciar y, en serverless, cada
+     instancia tiene la suya. Para la demo es suficiente.
 3. **Límite por IP** sencillo en `/api/explain` (por ejemplo, 10 peticiones por minuto).
 4. Si Gemini devuelve un 429, se muestra un mensaje claro y se sugiere probar un ejemplo.
 

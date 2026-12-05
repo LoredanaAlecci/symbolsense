@@ -1,17 +1,35 @@
 import { ApiError } from "@google/genai";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AiBadResponseError, AiRateLimitError, explainPhoto } from "@/lib/ai/gemini";
+import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import type * as Gemini from "@/lib/ai/gemini";
 import { MAX_IMAGE_BYTES } from "@/lib/schemas";
-import { POST } from "./route";
 
 vi.mock("@/lib/ai/gemini", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/ai/gemini")>()),
+  ...(await importOriginal<typeof Gemini>()),
   explainPhoto: vi.fn(),
 }));
 
-const explain = vi.mocked(explainPhoto);
+// The route keeps its cache in module state: each test loads a fresh copy.
+let POST: (request: Request) => Promise<Response>;
+let gemini: typeof Gemini;
+let explain: Mock<typeof Gemini.explainPhoto>;
+
+beforeEach(async () => {
+  vi.resetModules();
+  gemini = await import("@/lib/ai/gemini");
+  explain = vi.mocked(gemini.explainPhoto);
+  ({ POST } = await import("./route"));
+});
+
 const image = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
 const valid = { mode: "symbol", image, language: "en", question: "meaning" };
+const okAnswer = {
+  status: "ok",
+  mode: "symbol",
+  source: "ai",
+  formulaLatex: "\\bar{x}",
+  context: "Statistics",
+  symbol: { latex: "\\bar{x}", name: "x bar", howToRead: '"x bar"', meaning: "The sample mean." },
+} as const;
 
 function post(body: unknown, headers: Record<string, string> = {}) {
   return POST(
@@ -29,10 +47,6 @@ async function expectError(response: Response, status: number, error: string) {
   expect(body).toEqual({ error, message: expect.any(String) });
   expect(body.message).not.toMatch(/gemini|stack|undefined/i);
 }
-
-beforeEach(() => {
-  explain.mockReset();
-});
 
 describe("POST /api/explain", () => {
   it("returns the explanation", async () => {
@@ -65,10 +79,10 @@ describe("POST /api/explain", () => {
   });
 
   it.each([
-    ["the AI quota is used up", new AiRateLimitError("quota"), 429, "rate_limited"],
-    ["the AI answers nonsense", new AiBadResponseError("invalid"), 502, "bad_ai_response"],
-  ])("answers %s with a friendly error", async (_label, failure, status, error) => {
-    explain.mockRejectedValue(failure);
+    ["the AI quota is used up", "AiRateLimitError", 429, "rate_limited"],
+    ["the AI answers nonsense", "AiBadResponseError", 502, "bad_ai_response"],
+  ] as const)("answers %s with a friendly error", async (_label, failure, status, error) => {
+    explain.mockRejectedValue(new gemini[failure]("failed"));
     await expectError(await post(valid), status, error);
   });
 
@@ -79,6 +93,29 @@ describe("POST /api/explain", () => {
     expect(log).toHaveBeenCalledWith(expect.any(String), "TypeError");
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/base64|private note/);
     log.mockRestore();
+  });
+
+  it("answers a repeated request from the cache without calling the AI", async () => {
+    explain.mockResolvedValue(okAnswer);
+    expect(await (await post(valid)).json()).toEqual(okAnswer);
+    const again = await post(valid);
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual({ ...okAnswer, source: "cache" });
+    expect(explain).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks the AI again when any option changes", async () => {
+    explain.mockResolvedValue(okAnswer);
+    await post(valid);
+    await post({ ...valid, language: "es" });
+    expect(explain).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not cache failures", async () => {
+    explain.mockRejectedValueOnce(new gemini.AiBadResponseError("invalid")).mockResolvedValue(okAnswer);
+    await expectError(await post(valid), 502, "bad_ai_response");
+    expect(await (await post(valid)).json()).toEqual(okAnswer);
+    expect(explain).toHaveBeenCalledTimes(2);
   });
 
   it("logs the HTTP status of Gemini errors, not their message", async () => {
