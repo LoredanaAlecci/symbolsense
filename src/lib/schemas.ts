@@ -66,6 +66,8 @@ export const explainRequestSchema = z.union([
 ]);
 
 export type ExplainRequest = z.infer<typeof explainRequestSchema>;
+export type PhotoRequest = Exclude<ExplainRequest, { exampleId: string }>;
+export type Language = z.infer<typeof languageSchema>;
 
 const symbolExplanationSchema = z.object({
   latex: z.string().min(1),
@@ -79,18 +81,16 @@ const okFields = {
   status: z.literal("ok"),
   formulaLatex: z.string().min(1),
   context: z.string().min(1),
-  source: z.enum(["ai", "cache", "example"]),
 };
 
-const symbolResultSchema = z.object({
+// What the AI returns. The server adds `mode` and `source` to build the API response.
+const symbolAnswerSchema = z.object({
   ...okFields,
-  mode: z.literal("symbol"),
   symbol: symbolExplanationSchema.extend({ answer: z.string().min(1).optional() }),
 });
 
-const fullResultSchema = z.object({
+const fullAnswerSchema = z.object({
   ...okFields,
-  mode: z.literal("full"),
   summary: z.string().min(1),
   symbols: z.array(symbolExplanationSchema).min(1),
   otherFormulasDetected: z.boolean(),
@@ -101,8 +101,19 @@ const notExplainedSchema = z.object({
   message: z.string().min(1),
 });
 
+// Plain unions (JSON Schema anyOf), which Gemini's structured output understands.
+export const aiSymbolOutputSchema = z.union([symbolAnswerSchema, notExplainedSchema]);
+export const aiFullOutputSchema = z.union([fullAnswerSchema, notExplainedSchema]);
+
+const resultFields = { source: z.enum(["ai", "cache", "example"]) };
+
 export const explainResponseSchema = z.discriminatedUnion("status", [
-  z.discriminatedUnion("mode", [symbolResultSchema, fullResultSchema]),
+  z.discriminatedUnion("mode", [
+    symbolAnswerSchema.extend({ ...resultFields, mode: z.literal("symbol") }),
+    fullAnswerSchema.extend({ ...resultFields, mode: z.literal("full") }),
+  ]),
   notExplainedSchema,
 ]);
+
+export type ExplainResponse = z.infer<typeof explainResponseSchema>;
 

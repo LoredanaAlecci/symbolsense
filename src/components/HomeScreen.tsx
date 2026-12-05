@@ -31,7 +31,7 @@ export function HomeScreen({ error, onFile }: HomeScreenProps) {
         )}
         <AddPhotoButton onFile={onFile} />
         <LanguageSelect />
-        <p className="text-center text-xs text-muted">Photos are processed to answer you and never stored.</p>
+        <p className="text-center text-xs text-muted">Photos are sent to Google Gemini to answer you. We never store them.</p>
       </div>
 
       {dragging && (

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { languageSchema } from "./schemas";
+import { languageSchema, type Language } from "./schemas";
 
 export const SETTINGS_STORAGE_KEY = "symbolsense:settings";
 
@@ -9,7 +9,6 @@ const settingsSchema = z.object({
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
-type Language = Settings["language"];
 
 export const LANGUAGE_LABELS: Record<Language, string> = {
   en: "English",

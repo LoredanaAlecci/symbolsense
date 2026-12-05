@@ -1,0 +1,78 @@
+import { ApiError } from "@google/genai";
+import { describe, expect, it, vi } from "vitest";
+import { AiBadResponseError, AiRateLimitError, explainPhoto, type GenerateJson } from "./gemini";
+
+const image = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+const symbolRequest = { mode: "symbol", image, language: "en", question: "meaning" } as const;
+const fullRequest = { mode: "full", image, language: "en" } as const;
+
+const symbolAnswer = {
+  status: "ok",
+  formulaLatex: "\\bar{x} = \\frac{1}{n}\\sum x_i",
+  context: "Statistics — sample mean",
+  symbol: { latex: "\\bar{x}", name: "x bar", howToRead: '"x bar"', meaning: "The sample mean." },
+};
+
+const fullAnswer = {
+  status: "ok",
+  formulaLatex: "\\bar{x}",
+  context: "Statistics",
+  summary: "The sample mean.",
+  symbols: [symbolAnswer.symbol],
+  otherFormulasDetected: false,
+};
+
+function answers(...texts: (string | undefined)[]) {
+  const generate = vi.fn<GenerateJson>();
+  for (const text of texts) generate.mockResolvedValueOnce(text);
+  return generate;
+}
+
+describe("explainPhoto", () => {
+  it("sends the photo, prompt and schema, and adds mode and source", async () => {
+    const generate = answers(JSON.stringify(symbolAnswer));
+    await expect(explainPhoto(symbolRequest, generate)).resolves.toEqual({
+      ...symbolAnswer,
+      mode: "symbol",
+      source: "ai",
+    });
+    const input = generate.mock.calls[0]![0];
+    expect(input.image).toEqual({ mimeType: "image/jpeg", data: "/9j/4AAQSkZJRg==" });
+    expect(input.prompt).toContain("circled in red");
+    expect(input.responseJsonSchema).toHaveProperty("anyOf");
+    expect(input.responseJsonSchema).not.toHaveProperty("$schema");
+  });
+
+  it("explains the whole formula in full mode", async () => {
+    const result = await explainPhoto(fullRequest, answers(JSON.stringify(fullAnswer)));
+    expect(result).toEqual({ ...fullAnswer, mode: "full", source: "ai" });
+  });
+
+  it("passes no_formula and unclear_mark through without mode or source", async () => {
+    const notExplained = { status: "unclear_mark", message: "Circle it again, a bit wider." };
+    await expect(explainPhoto(symbolRequest, answers(JSON.stringify(notExplained)))).resolves.toEqual(notExplained);
+  });
+
+  it("retries once when the answer does not match the schema", async () => {
+    const generate = answers("not json", JSON.stringify(symbolAnswer));
+    await expect(explainPhoto(symbolRequest, generate)).resolves.toMatchObject({ status: "ok" });
+    expect(generate).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after two invalid answers", async () => {
+    const generate = answers(JSON.stringify({ status: "ok" }), undefined);
+    await expect(explainPhoto(symbolRequest, generate)).rejects.toBeInstanceOf(AiBadResponseError);
+    expect(generate).toHaveBeenCalledTimes(2);
+  });
+
+  it("turns Gemini's 429 into a rate-limit error without retrying", async () => {
+    const generate = vi.fn<GenerateJson>().mockRejectedValue(new ApiError({ message: "quota", status: 429 }));
+    await expect(explainPhoto(symbolRequest, generate)).rejects.toBeInstanceOf(AiRateLimitError);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets other failures through", async () => {
+    const failure = new ApiError({ message: "unavailable", status: 503 });
+    await expect(explainPhoto(symbolRequest, vi.fn<GenerateJson>().mockRejectedValue(failure))).rejects.toBe(failure);
+  });
+});

@@ -1,0 +1,39 @@
+import { AiBadResponseError, AiRateLimitError, explainPhoto } from "@/lib/ai/gemini";
+import { apiError } from "@/lib/api-errors";
+import { decodedByteLength, explainRequestSchema, MAX_IMAGE_BYTES } from "@/lib/schemas";
+
+// Base64 grows data by 4/3; the rest of the JSON is tiny. Checked before reading the body.
+const MAX_BODY_BYTES = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 16 * 1024;
+
+/**
+ * POST /api/explain (SPEC 5.2). The photo is only held in memory for this
+ * request: it is never written to disk or logged.
+ */
+export async function POST(request: Request): Promise<Response> {
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return apiError("image_too_large");
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return apiError("invalid_request");
+  }
+
+  const parsed = explainRequestSchema.safeParse(body);
+  if (!parsed.success) return apiError("invalid_request");
+  const explainRequest = parsed.data;
+
+  // Pre-generated examples arrive in a later step (SPEC 5.4).
+  if ("exampleId" in explainRequest) return apiError("invalid_request");
+  if (decodedByteLength(explainRequest.image) > MAX_IMAGE_BYTES) return apiError("image_too_large");
+
+  try {
+    return Response.json(await explainPhoto(explainRequest));
+  } catch (error) {
+    if (error instanceof AiRateLimitError) return apiError("rate_limited");
+    if (error instanceof AiBadResponseError) return apiError("bad_ai_response");
+    // Only the error type is logged: never the photo, the note or the key.
+    console.error("POST /api/explain failed:", error instanceof Error ? error.name : typeof error);
+    return apiError("server_error");
+  }
+}

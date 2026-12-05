@@ -48,7 +48,8 @@ Es una sola página que cambia de estado. No hay navegación entre páginas.
 - Un selector discreto del idioma de la explicación ("Explanations in English / Norsk bokmål /
   Español"), que se recuerda en `localStorage`. No hay selector de nivel: el usuario es siempre
   universitario, y un selector "Beginner / Intermediate" se confundía con el nivel de idioma.
-- Una línea pequeña de privacidad: "Photos are processed to answer you and never stored."
+- Una línea pequeña de privacidad: "Photos are sent to Google Gemini to answer you. We never
+  store them." (Honesta con el plan gratuito de Gemini; ver 5.3.)
 
 ### 4.2 Marcar
 
@@ -194,12 +195,31 @@ Errores HTTP: 400 (entrada no válida), 413 (imagen demasiado grande), 429 (lím
 alcanzado), 502 (la IA respondió algo no válido) y 500 (genérico). Al usuario nunca se le
 muestran errores técnicos crudos.
 
+Cuerpo de los errores (JSON), con un código estable para el cliente y un mensaje amable en
+inglés que se puede mostrar tal cual:
+
+```json
+{ "error": "invalid_request" | "image_too_large" | "rate_limited" | "bad_ai_response" | "server_error",
+  "message": "Too many requests right now — try again in a minute, or try an example." }
+```
+
+| HTTP | `error`           |
+|------|-------------------|
+| 400  | `invalid_request` |
+| 413  | `image_too_large` |
+| 429  | `rate_limited`    |
+| 502  | `bad_ai_response` |
+| 500  | `server_error`    |
+
 ### 5.3 Uso de Gemini
 
 - La clave y el modelo se configuran con variables de entorno: `GEMINI_API_KEY` y `GEMINI_MODEL`.
 - **No hay que escribir el nombre del modelo de memoria:** los modelos cambian a menudo. Se
   consulta la documentación oficial (ai.google.dev) y se elige un modelo **Flash con visión
   disponible en el plan gratuito**.
+- **Decisión (diciembre de 2026):** `gemini-3.8-flash`, el Flash estable más capaz y gratuito.
+  En el plan gratuito, Google puede usar lo que se envía para mejorar sus productos, así que la
+  línea de privacidad lo dice con honestidad (ver 4.1). Nosotros no guardamos las fotos.
 - Se envía la imagen como parte de la petición (inline data) junto con las instrucciones.
 - Se usa **salida estructurada (JSON con esquema)** y se valida con Zod. Si no pasa la
   validación, se reintenta una vez y, si vuelve a fallar, se devuelve un 502.
