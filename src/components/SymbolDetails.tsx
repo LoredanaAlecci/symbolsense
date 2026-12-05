@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ExplainResponse } from "@/lib/schemas";
+import { RichText } from "./RichText";
 import { Tex } from "./Tex";
 
 type FullAnswer = Extract<ExplainResponse, { mode: "full" }>;
@@ -30,16 +31,22 @@ export function SymbolDetails({ symbol, as: Heading, size, children }: SymbolDet
     <section className="flex flex-col gap-3 rounded-2xl border border-border p-4">
       <div className="flex items-center gap-3">
         <Tex latex={symbol.latex} className={size === "large" ? "text-3xl" : "text-xl"} />
-        <Heading className={size === "large" ? "text-xl font-semibold" : "text-base font-semibold"}>{symbol.name}</Heading>
+        <Heading className={size === "large" ? "text-xl font-semibold" : "text-base font-semibold"}>
+          <RichText text={symbol.name} />
+        </Heading>
       </div>
       <dl className="flex flex-col gap-3">
-        <DetailRow label="How to read it">{symbol.howToRead}</DetailRow>
-        <DetailRow label="What it means here">{symbol.meaning}</DetailRow>
+        <DetailRow label="How to read it">
+          <RichText text={symbol.howToRead} />
+        </DetailRow>
+        <DetailRow label="What it means here">
+          <RichText text={symbol.meaning} />
+        </DetailRow>
         {children}
       </dl>
       {symbol.pitfall && (
         <p className="rounded-xl bg-surface px-3 py-2 text-sm">
-          <strong className="font-semibold">Watch out:</strong> {symbol.pitfall}
+          <strong className="font-semibold">Watch out:</strong> <RichText text={symbol.pitfall} />
         </p>
       )}
     </section>

@@ -1,4 +1,5 @@
 import type { ExplainRequest } from "@/lib/schemas";
+import { RichText } from "./RichText";
 import { Screen } from "./Screen";
 import { SentPhoto } from "./SentPhoto";
 
@@ -36,7 +37,9 @@ export function NotExplainedScreen({ photo, request, status, message, onAdjustMa
       ))}
     >
       <SentPhoto photo={photo} request={request} />
-      <p>{message}</p>
+      <p>
+        <RichText text={message} />
+      </p>
       <p className="text-sm text-muted">
         {unclear
           ? "Draw the circle a little wider, around just one symbol."

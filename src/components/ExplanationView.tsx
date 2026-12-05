@@ -1,4 +1,5 @@
 import type { ExplainResponse } from "@/lib/schemas";
+import { RichText } from "./RichText";
 import { DetailRow, SymbolDetails } from "./SymbolDetails";
 import { Tex } from "./Tex";
 
@@ -20,7 +21,11 @@ export function ExplanationView({ answer, questionLabel, onWholeFormula }: Expla
       {answer.mode === "symbol" ? (
         <>
           <SymbolDetails symbol={answer.symbol} as="h2" size="large">
-            {answer.symbol.answer && <DetailRow label={questionLabel}>{answer.symbol.answer}</DetailRow>}
+            {answer.symbol.answer && (
+              <DetailRow label={questionLabel}>
+                <RichText text={answer.symbol.answer} />
+              </DetailRow>
+            )}
           </SymbolDetails>
           <button
             type="button"
@@ -32,7 +37,9 @@ export function ExplanationView({ answer, questionLabel, onWholeFormula }: Expla
         </>
       ) : (
         <>
-          <p>{answer.summary}</p>
+          <p>
+            <RichText text={answer.summary} />
+          </p>
           {answer.otherFormulasDetected && (
             <p role="note" className="rounded-xl bg-surface px-3 py-2 text-sm">
               There are other formulas in this photo — circle one to explain it instead.

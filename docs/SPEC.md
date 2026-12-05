@@ -232,6 +232,8 @@ inglés que se puede mostrar tal cual:
     contexto de la fórmula donde aparece. Respuesta breve.
   - En el modo `full`, explica cada símbolo de la fórmula principal.
   - Transcribe siempre la fórmula a LaTeX (`formulaLatex`).
+  - En el resto de textos (significado, respuesta, confusión típica, resumen…) escribe las
+    fórmulas entre `$…$`, nunca comandos de LaTeX sueltos; la app las renderiza con KaTeX.
   - No resuelve ni calcula nada: solo explica notación.
   - Si no hay ninguna fórmula, devuelve `no_formula`. Si no distingue lo que hay dentro del
     círculo, devuelve `unclear_mark`. Si un símbolo es ambiguo, lo dice.
