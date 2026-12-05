@@ -17,7 +17,7 @@ const API_ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
   server_error: { status: 500, message: "Something went wrong on our side. Please try again." },
 };
 
-export function apiError(code: ApiErrorCode): Response {
+export function apiError(code: ApiErrorCode, headers?: HeadersInit): Response {
   const { status, message } = API_ERRORS[code];
-  return Response.json({ error: code, message }, { status });
+  return Response.json({ error: code, message }, { status, headers });
 }

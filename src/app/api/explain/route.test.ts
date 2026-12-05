@@ -118,6 +118,29 @@ describe("POST /api/explain", () => {
     expect(explain).toHaveBeenCalledTimes(2);
   });
 
+  it("limits each IP to 10 AI requests per minute", async () => {
+    explain.mockResolvedValue(okAnswer);
+    const ip = { "x-forwarded-for": "203.0.113.7" };
+    for (let i = 0; i < 10; i++) {
+      expect((await post({ ...valid, note: `question ${i}` }, ip)).status).toBe(200);
+    }
+    const blocked = await post({ ...valid, note: "one more" }, ip);
+    await expectError(blocked, 429, "rate_limited");
+    expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
+    expect(explain).toHaveBeenCalledTimes(10);
+
+    expect((await post({ ...valid, note: "another student" }, { "x-forwarded-for": "198.51.100.2" })).status).toBe(200);
+  });
+
+  it("serves cached answers even when the limit is reached", async () => {
+    explain.mockResolvedValue(okAnswer);
+    const ip = { "x-forwarded-for": "203.0.113.7" };
+    for (let i = 0; i < 10; i++) await post({ ...valid, note: `question ${i}` }, ip);
+    const cached = await post({ ...valid, note: "question 0" }, ip);
+    expect(cached.status).toBe(200);
+    expect(await cached.json()).toEqual({ ...okAnswer, source: "cache" });
+  });
+
   it("logs the HTTP status of Gemini errors, not their message", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     explain.mockRejectedValue(new ApiError({ message: "secret request details", status: 503 }));

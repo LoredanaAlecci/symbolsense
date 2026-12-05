@@ -260,7 +260,13 @@ la cuota**:
      errores.
    - Vive en la memoria de cada servidor: se pierde al reiniciar y, en serverless, cada
      instancia tiene la suya. Para la demo es suficiente.
-3. **Límite por IP** sencillo en `/api/explain` (por ejemplo, 10 peticiones por minuto).
+3. **Límite por IP** sencillo en `/api/explain`: 10 peticiones por minuto (ventana deslizante).
+   - Solo cuentan las peticiones que llegan a Gemini: las respuestas de la caché (y los ejemplos)
+     no gastan cuota y no cuentan.
+   - La IP sale de `x-forwarded-for` (o `x-real-ip`); si no hay, todas comparten un mismo
+     contador.
+   - Al pasarse: 429 `rate_limited` con la cabecera `Retry-After` (segundos).
+   - Como la caché, vive en la memoria de cada servidor.
 4. Si Gemini devuelve un 429, se muestra un mensaje claro y se sugiere probar un ejemplo.
 
 ## 6. Calidad

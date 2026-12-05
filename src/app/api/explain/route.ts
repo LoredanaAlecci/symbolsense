@@ -1,13 +1,15 @@
 import { AiBadResponseError, AiRateLimitError, explainPhoto } from "@/lib/ai/gemini";
 import { apiError } from "@/lib/api-errors";
 import { cacheKey, createResponseCache } from "@/lib/cache";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { decodedByteLength, explainRequestSchema, type ExplainResponse, MAX_IMAGE_BYTES } from "@/lib/schemas";
 
 // Base64 grows data by 4/3; the rest of the JSON is tiny. Checked before reading the body.
 const MAX_BODY_BYTES = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 16 * 1024;
 
-// Lives in this server's memory: lost on restart, not shared between instances.
+// Both live in this server's memory: lost on restart, not shared between instances.
 const cache = createResponseCache(100);
+const checkRateLimit = createRateLimiter({ limit: 10, windowMs: 60_000 });
 
 function fromCache(response: ExplainResponse): ExplainResponse {
   return response.status === "ok" ? { ...response, source: "cache" } : response;
@@ -45,6 +47,10 @@ export async function POST(request: Request): Promise<Response> {
   const key = cacheKey(explainRequest);
   const cached = cache.get(key);
   if (cached) return Response.json(fromCache(cached));
+
+  // Only requests that reach Gemini count: the limit protects its quota.
+  const limit = checkRateLimit(clientIp(request.headers));
+  if (!limit.allowed) return apiError("rate_limited", { "Retry-After": String(limit.retryAfterSeconds) });
 
   try {
     const response = await explainPhoto(explainRequest);
