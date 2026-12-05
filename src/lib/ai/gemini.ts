@@ -1,4 +1,4 @@
-import { ApiError, GoogleGenAI } from "@google/genai";
+import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { getGeminiConfig } from "../env";
 import {
@@ -26,7 +26,9 @@ export type GenerateJson = (input: {
   responseJsonSchema: unknown;
 }) => Promise<string | undefined>;
 
-const TIMEOUT_MS = 30_000;
+// The SDK also sends this to Gemini as its deadline (X-Server-Timeout): too short and
+// Gemini answers 504 before finishing.
+const TIMEOUT_MS = 60_000;
 let client: GoogleGenAI | null = null;
 
 const generateWithGemini: GenerateJson = async ({ image, prompt, responseJsonSchema }) => {
@@ -39,6 +41,8 @@ const generateWithGemini: GenerateJson = async ({ image, prompt, responseJsonSch
       systemInstruction: SYSTEM_INSTRUCTION,
       responseMimeType: "application/json",
       responseJsonSchema,
+      // Reading and explaining notation needs little reasoning; low thinking answers much faster.
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
     },
   });
   return response.text;

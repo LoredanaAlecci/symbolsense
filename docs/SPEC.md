@@ -217,9 +217,12 @@ inglés que se puede mostrar tal cual:
 - **No hay que escribir el nombre del modelo de memoria:** los modelos cambian a menudo. Se
   consulta la documentación oficial (ai.google.dev) y se elige un modelo **Flash con visión
   disponible en el plan gratuito**.
-- **Decisión (diciembre de 2026):** `gemini-3.8-flash`, el Flash estable más capaz y gratuito.
+- **Decisión (diciembre de 2026):** `gemini-3.6-flash`, Flash estable y gratuito. Se probó
+  `gemini-3.8-flash`, pero respondía con 503/504 por saturación; `3.6` contestó en 2–7 s.
   En el plan gratuito, Google puede usar lo que se envía para mejorar sus productos, así que la
   línea de privacidad lo dice con honestidad (ver 4.1). Nosotros no guardamos las fotos.
+- Razonamiento del modelo en nivel bajo (`thinkingLevel: LOW`) y plazo de 60 s: el SDK envía
+  el plazo a Gemini como límite, y con 30 s el modo completo devolvía 504.
 - Se envía la imagen como parte de la petición (inline data) junto con las instrucciones.
 - Se usa **salida estructurada (JSON con esquema)** y se valida con Zod. Si no pasa la
   validación, se reintenta una vez y, si vuelve a fallar, se devuelve un 502.
