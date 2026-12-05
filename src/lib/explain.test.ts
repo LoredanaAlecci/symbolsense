@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildExplainRequest, explainAction } from "./explain";
+import { answerLabel, buildExplainRequest, explainAction, wholeFormulaRequest } from "./explain";
 
 const image = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
 const settings = { language: "es" } as const;
@@ -41,5 +41,30 @@ describe("buildExplainRequest", () => {
     expect(() =>
       buildExplainRequest({ image: "not an image", mode: "full", question: "meaning", note: "", settings }),
     ).toThrow();
+  });
+});
+
+describe("wholeFormulaRequest", () => {
+  it("keeps the photo and language and drops the question and note", () => {
+    const image = "data:image/jpeg;base64,AAAA";
+    const symbol = { mode: "symbol", image, language: "nb", question: "why", note: "mean?" } as const;
+    expect(wholeFormulaRequest(symbol)).toEqual({ mode: "full", image, language: "nb" });
+  });
+
+  it("keeps an example as an example", () => {
+    const example = { exampleId: "example-2", mode: "symbol", language: "es" } as const;
+    expect(wholeFormulaRequest(example)).toEqual({ ...example, mode: "full" });
+  });
+});
+
+describe("answerLabel", () => {
+  const symbol = { mode: "symbol", image: "data:image/jpeg;base64,AAAA", language: "en", question: "reading" } as const;
+
+  it("quotes the note when there is one", () => {
+    expect(answerLabel({ ...symbol, note: "is this the mean?" })).toBe("“is this the mean?”");
+  });
+
+  it("uses the quick question otherwise", () => {
+    expect(answerLabel(symbol)).toBe("How do I read it?");
   });
 });

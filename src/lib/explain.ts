@@ -33,3 +33,14 @@ interface ExplainInput {
 export function buildExplainRequest({ image, mode, question, note, settings }: ExplainInput): ExplainRequest {
   return explainRequestSchema.parse({ ...settings, image, mode, question, note });
 }
+
+/** "Explain the whole formula": the same photo and language in full mode. */
+export function wholeFormulaRequest(request: ExplainRequest): ExplainRequest {
+  return explainRequestSchema.parse({ ...request, mode: "full" });
+}
+
+/** The heading for the AI's answer to what the user asked: their note, or the quick question. */
+export function answerLabel(request: ExplainRequest): string {
+  if (!("question" in request)) return QUESTION_LABELS.meaning;
+  return request.note ? `“${request.note}”` : QUESTION_LABELS[request.question];
+}
