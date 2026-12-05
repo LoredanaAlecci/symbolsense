@@ -14,10 +14,10 @@ import type { Frame, Point, Viewport } from "@/lib/viewport";
  * The marks on the photo. They live in refs so drawing never re-renders
  * React; only the number of finished marks is state, for Undo and Clear.
  */
-export function useStrokes() {
-  const strokesRef = useRef<readonly Stroke[]>([]);
+export function useStrokes(initialStrokes: readonly Stroke[] = []) {
+  const strokesRef = useRef<readonly Stroke[]>(initialStrokes);
   const draftRef = useRef<DraftStroke | null>(null);
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(initialStrokes.length);
 
   const commit = useCallback((strokes: readonly Stroke[]) => {
     strokesRef.current = strokes;
