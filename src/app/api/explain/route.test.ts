@@ -1,3 +1,4 @@
+import { ApiError } from "@google/genai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AiBadResponseError, AiRateLimitError, explainPhoto } from "@/lib/ai/gemini";
 import { MAX_IMAGE_BYTES } from "@/lib/schemas";
@@ -77,6 +78,15 @@ describe("POST /api/explain", () => {
     await expectError(await post({ ...valid, note: "private note" }), 500, "server_error");
     expect(log).toHaveBeenCalledWith(expect.any(String), "TypeError");
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/base64|private note/);
+    log.mockRestore();
+  });
+
+  it("logs the HTTP status of Gemini errors, not their message", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    explain.mockRejectedValue(new ApiError({ message: "secret request details", status: 503 }));
+    await expectError(await post(valid), 500, "server_error");
+    expect(log).toHaveBeenCalledWith(expect.any(String), "ApiError 503");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret request details");
     log.mockRestore();
   });
 });

@@ -5,6 +5,13 @@ import { decodedByteLength, explainRequestSchema, MAX_IMAGE_BYTES } from "@/lib/
 // Base64 grows data by 4/3; the rest of the JSON is tiny. Checked before reading the body.
 const MAX_BODY_BYTES = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 16 * 1024;
 
+// The error's type and HTTP status (Gemini's ApiError has one), never its message:
+// messages can echo parts of the request.
+function describeFailure(error: unknown): string {
+  if (!(error instanceof Error)) return typeof error;
+  return "status" in error && typeof error.status === "number" ? `${error.name} ${error.status}` : error.name;
+}
+
 /**
  * POST /api/explain (SPEC 5.2). The photo is only held in memory for this
  * request: it is never written to disk or logged.
@@ -32,8 +39,8 @@ export async function POST(request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof AiRateLimitError) return apiError("rate_limited");
     if (error instanceof AiBadResponseError) return apiError("bad_ai_response");
-    // Only the error type is logged: never the photo, the note or the key.
-    console.error("POST /api/explain failed:", error instanceof Error ? error.name : typeof error);
+    // Never the photo, the note or the key.
+    console.error("POST /api/explain failed:", describeFailure(error));
     return apiError("server_error");
   }
 }
