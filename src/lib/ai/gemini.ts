@@ -14,6 +14,11 @@ export class AiRateLimitError extends Error {
   override name = "AiRateLimitError";
 }
 
+/** Gemini is overloaded (HTTP 503) or ran out of time (HTTP 504): usually brief. */
+export class AiUnavailableError extends Error {
+  override name = "AiUnavailableError";
+}
+
 /** Gemini answered twice with something that does not match the schema. */
 export class AiBadResponseError extends Error {
   override name = "AiBadResponseError";
@@ -84,6 +89,10 @@ async function askValidated<T>(schema: z.ZodType<T>, request: PhotoRequest, gene
       text = await generate(input);
     } catch (error) {
       if (error instanceof ApiError && error.status === 429) throw new AiRateLimitError("Gemini quota reached");
+      // No retry: a busy model would most likely fail again, and failed calls still use quota.
+      if (error instanceof ApiError && (error.status === 503 || error.status === 504)) {
+        throw new AiUnavailableError(`Gemini unavailable (HTTP ${error.status})`);
+      }
       throw error;
     }
     const output = parseOutput(schema, text);

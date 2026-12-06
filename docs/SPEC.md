@@ -192,14 +192,15 @@ Respuesta (200). Es una unión discriminada por `status`:
 ```
 
 Errores HTTP: 400 (entrada no válida), 413 (imagen demasiado grande), 429 (límite de la IA
-alcanzado), 502 (la IA respondió algo no válido) y 500 (genérico). Al usuario nunca se le
+alcanzado), 502 (la IA respondió algo no válido), 503 (la IA está saturada o no respondió a
+tiempo) y 500 (genérico). Al usuario nunca se le
 muestran errores técnicos crudos.
 
 Cuerpo de los errores (JSON), con un código estable para el cliente y un mensaje amable en
 inglés que se puede mostrar tal cual:
 
 ```json
-{ "error": "invalid_request" | "image_too_large" | "rate_limited" | "bad_ai_response" | "server_error",
+{ "error": "invalid_request" | "image_too_large" | "rate_limited" | "bad_ai_response" | "ai_unavailable" | "server_error",
   "message": "Too many requests right now — try again in a minute, or try an example." }
 ```
 
@@ -209,7 +210,12 @@ inglés que se puede mostrar tal cual:
 | 413  | `image_too_large` |
 | 429  | `rate_limited`    |
 | 502  | `bad_ai_response` |
+| 503  | `ai_unavailable`  |
 | 500  | `server_error`    |
+
+Un 503 o 504 de Gemini (modelo saturado o sin respuesta a tiempo) no se reintenta: lo más
+probable es que vuelva a fallar, y en el plan gratuito las llamadas fallidas también gastan
+cuota.
 
 ### 5.3 Uso de Gemini
 

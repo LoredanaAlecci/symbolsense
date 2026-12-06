@@ -1,4 +1,4 @@
-import { AiBadResponseError, AiRateLimitError, explainPhoto } from "@/lib/ai/gemini";
+import { AiBadResponseError, AiRateLimitError, AiUnavailableError, explainPhoto } from "@/lib/ai/gemini";
 import { apiError } from "@/lib/api-errors";
 import { cacheKey, createResponseCache } from "@/lib/cache";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
@@ -58,6 +58,7 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json(response);
   } catch (error) {
     if (error instanceof AiRateLimitError) return apiError("rate_limited");
+    if (error instanceof AiUnavailableError) return apiError("ai_unavailable");
     if (error instanceof AiBadResponseError) return apiError("bad_ai_response");
     // Never the photo, the note or the key.
     console.error("POST /api/explain failed:", describeFailure(error));

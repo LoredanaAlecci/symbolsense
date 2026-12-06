@@ -1,6 +1,6 @@
 import { ApiError } from "@google/genai";
 import { describe, expect, it, vi } from "vitest";
-import { AiBadResponseError, AiRateLimitError, explainPhoto, type GenerateJson } from "./gemini";
+import { AiBadResponseError, AiRateLimitError, AiUnavailableError, explainPhoto, type GenerateJson } from "./gemini";
 
 const image = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
 const symbolRequest = { mode: "symbol", image, language: "en", question: "meaning" } as const;
@@ -71,8 +71,14 @@ describe("explainPhoto", () => {
     expect(generate).toHaveBeenCalledTimes(1);
   });
 
+  it.each([503, 504])("turns Gemini's %i into an unavailable error without retrying", async (status) => {
+    const generate = vi.fn<GenerateJson>().mockRejectedValue(new ApiError({ message: "busy", status }));
+    await expect(explainPhoto(symbolRequest, generate)).rejects.toBeInstanceOf(AiUnavailableError);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
   it("lets other failures through", async () => {
-    const failure = new ApiError({ message: "unavailable", status: 503 });
+    const failure = new ApiError({ message: "internal", status: 500 });
     await expect(explainPhoto(symbolRequest, vi.fn<GenerateJson>().mockRejectedValue(failure))).rejects.toBe(failure);
   });
 });

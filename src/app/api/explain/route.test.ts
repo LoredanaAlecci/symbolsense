@@ -81,6 +81,7 @@ describe("POST /api/explain", () => {
   it.each([
     ["the AI quota is used up", "AiRateLimitError", 429, "rate_limited"],
     ["the AI answers nonsense", "AiBadResponseError", 502, "bad_ai_response"],
+    ["the AI is overloaded", "AiUnavailableError", 503, "ai_unavailable"],
   ] as const)("answers %s with a friendly error", async (_label, failure, status, error) => {
     explain.mockRejectedValue(new gemini[failure]("failed"));
     await expectError(await post(valid), status, error);
@@ -143,9 +144,9 @@ describe("POST /api/explain", () => {
 
   it("logs the HTTP status of Gemini errors, not their message", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    explain.mockRejectedValue(new ApiError({ message: "secret request details", status: 503 }));
+    explain.mockRejectedValue(new ApiError({ message: "secret request details", status: 500 }));
     await expectError(await post(valid), 500, "server_error");
-    expect(log).toHaveBeenCalledWith(expect.any(String), "ApiError 503");
+    expect(log).toHaveBeenCalledWith(expect.any(String), "ApiError 500");
     expect(JSON.stringify(log.mock.calls)).not.toContain("secret request details");
     log.mockRestore();
   });
