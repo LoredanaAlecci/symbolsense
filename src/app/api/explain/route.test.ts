@@ -176,6 +176,22 @@ describe("POST /api/explain", () => {
     log.mockRestore();
   });
 
+  it("answers with the mock instead of Gemini when AI_MODE is mock", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("AI_MODE", "mock");
+    try {
+      const pending = post({ ...valid, note: "unclear" });
+      await vi.advanceTimersByTimeAsync(2000);
+      const response = await pending;
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ status: "unclear_mark" });
+      expect(explain).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.useRealTimers();
+    }
+  });
+
   it("logs the HTTP status of Gemini errors, not their message", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     explain.mockRejectedValue(new ApiError({ message: "secret request details", status: 500 }));

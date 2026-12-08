@@ -21,3 +21,10 @@ export function getGeminiConfig(env: Record<string, string | undefined> = proces
   }
   return { apiKey: result.data.GEMINI_API_KEY, model: result.data.GEMINI_MODEL };
 }
+
+/** Where answers come from: Gemini (the default) or fixed test answers (AI_MODE=mock). */
+type AiMode = "gemini" | "mock";
+
+export function getAiMode(env: Record<string, string | undefined> = process.env): AiMode {
+  return env.AI_MODE?.trim().toLowerCase() === "mock" ? "mock" : "gemini";
+}

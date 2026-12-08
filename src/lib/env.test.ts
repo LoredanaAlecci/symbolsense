@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getGeminiConfig } from "./env";
+import { getAiMode, getGeminiConfig } from "./env";
 
 describe("getGeminiConfig", () => {
   it("reads the key and the model", () => {
@@ -20,5 +20,18 @@ describe("getGeminiConfig", () => {
     expect(() => getGeminiConfig({ GEMINI_API_KEY: "secret-value" })).toThrow(
       expect.objectContaining({ message: expect.not.stringContaining("secret-value") }),
     );
+  });
+});
+
+describe("getAiMode", () => {
+  it("uses Gemini by default", () => {
+    expect(getAiMode({})).toBe("gemini");
+  });
+
+  it("uses the mock answers only when AI_MODE is mock", () => {
+    expect(getAiMode({ AI_MODE: "mock" })).toBe("mock");
+    expect(getAiMode({ AI_MODE: " Mock " })).toBe("mock");
+    expect(getAiMode({ AI_MODE: "gemini" })).toBe("gemini");
+    expect(getAiMode({ AI_MODE: "mocked" })).toBe("gemini");
   });
 });

@@ -224,6 +224,11 @@ cuota.
 ### 5.3 Uso de Gemini
 
 - La clave y el modelo se configuran con variables de entorno: `GEMINI_API_KEY` y `GEMINI_MODEL`.
+- **Modo simulado (`AI_MODE=mock`, opcional):** `/api/explain` no llama a Gemini y, tras 1,5 s,
+  devuelve respuestas fijas y realistas (varianza poblacional, símbolo `\mu`) en el idioma
+  pedido: modo completo con "Explain everything", modo símbolo al rodear, y `no_formula` o
+  `unclear_mark` si la nota contiene "no formula" o "unclear". Sirve para trabajar en la interfaz
+  sin clave y sin gastar cuota. Por defecto (variable vacía o cualquier otro valor) se usa Gemini.
 - **No hay que escribir el nombre del modelo de memoria:** los modelos cambian a menudo. Se
   consulta la documentación oficial (ai.google.dev) y se elige un modelo **Flash con visión
   disponible en el plan gratuito**.

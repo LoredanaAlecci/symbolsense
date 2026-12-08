@@ -1,7 +1,9 @@
 import { AiBadResponseError, AiRateLimitError, AiUnavailableError, explainPhoto } from "@/lib/ai/gemini";
+import { explainWithMock } from "@/lib/ai/mock";
 import { apiError } from "@/lib/api-errors";
 import { cacheKey, createResponseCache } from "@/lib/cache";
 import { describeFailure } from "@/lib/describe-failure";
+import { getAiMode } from "@/lib/env";
 import { exampleAnswer } from "@/lib/example-answers";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { decodedByteLength, explainRequestSchema, type ExplainResponse, MAX_IMAGE_BYTES } from "@/lib/schemas";
@@ -65,7 +67,9 @@ export async function POST(request: Request): Promise<Response> {
   if (!limit.allowed) return apiError("rate_limited", { "Retry-After": String(limit.retryAfterSeconds) });
 
   try {
-    const response = await explainPhoto(explainRequest);
+    // AI_MODE=mock: fixed test answers, so developing the interface spends no quota.
+    const explain = getAiMode() === "mock" ? explainWithMock : explainPhoto;
+    const response = await explain(explainRequest);
     cache.set(key, response);
     return Response.json(response);
   } catch (error) {
