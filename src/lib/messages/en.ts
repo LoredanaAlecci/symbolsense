@@ -75,6 +75,7 @@ export const en = {
     invalid_request: "Something went wrong with that photo. Please try again.",
     image_too_large: "That photo is too large. Try a smaller one.",
     rate_limited: "Too many requests right now — try again in a minute, or try an example.",
+    quota_exhausted: "The free AI quota for today is used up. Try an example, or come back tomorrow.",
     bad_ai_response: "We couldn't read the formula this time. Please try again.",
     ai_unavailable: "The AI is very busy right now. Please try again in a minute, or try an example.",
     server_error: "Something went wrong on our side. Please try again.",

@@ -1,4 +1,4 @@
-import { AiBadResponseError, AiRateLimitError, AiUnavailableError, explainPhoto } from "@/lib/ai/gemini";
+import { AiBadResponseError, AiDailyQuotaError, AiRateLimitError, AiUnavailableError, explainPhoto } from "@/lib/ai/gemini";
 import { explainWithMock } from "@/lib/ai/mock";
 import { apiError } from "@/lib/api-errors";
 import { cacheKey, createResponseCache } from "@/lib/cache";
@@ -21,6 +21,7 @@ function fromCache(response: ExplainResponse): ExplainResponse {
 
 /** A failed call to Gemini as a friendly error; anything unexpected is logged without details. */
 function aiFailure(error: unknown): Response {
+  if (error instanceof AiDailyQuotaError) return apiError("quota_exhausted");
   if (error instanceof AiRateLimitError) return apiError("rate_limited");
   if (error instanceof AiUnavailableError) return apiError("ai_unavailable");
   if (error instanceof AiBadResponseError) return apiError("bad_ai_response");

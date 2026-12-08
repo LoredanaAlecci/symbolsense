@@ -14,6 +14,18 @@ export class AiRateLimitError extends Error {
   override name = "AiRateLimitError";
 }
 
+/** The 429 is the daily quota: waiting a minute will not help, only tomorrow will. */
+export class AiDailyQuotaError extends AiRateLimitError {
+  override name = "AiDailyQuotaError";
+}
+
+// Gemini names the quota it hit, for example "GenerateRequestsPerDayPerProjectPerModel-FreeTier".
+function quotaError(error: ApiError): AiRateLimitError {
+  return /PerDay/i.test(error.message)
+    ? new AiDailyQuotaError("Gemini daily quota reached")
+    : new AiRateLimitError("Gemini quota reached");
+}
+
 /** Gemini is overloaded (HTTP 503) or ran out of time (HTTP 504): usually brief. */
 export class AiUnavailableError extends Error {
   override name = "AiUnavailableError";
@@ -113,7 +125,7 @@ async function askValidated<T>(schema: z.ZodType<T>, request: PhotoRequest, gene
     try {
       text = await generate(input);
     } catch (error) {
-      if (error instanceof ApiError && error.status === 429) throw new AiRateLimitError("Gemini quota reached");
+      if (error instanceof ApiError && error.status === 429) throw quotaError(error);
       // No retry: a busy model would most likely fail again, and failed calls still use quota.
       if (error instanceof ApiError && (error.status === 503 || error.status === 504)) {
         throw new AiUnavailableError(`Gemini unavailable (HTTP ${error.status})`);

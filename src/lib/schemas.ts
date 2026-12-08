@@ -125,6 +125,7 @@ export const apiErrorCodeSchema = z.enum([
   "invalid_request",
   "image_too_large",
   "rate_limited",
+  "quota_exhausted",
   "bad_ai_response",
   "ai_unavailable",
   "server_error",

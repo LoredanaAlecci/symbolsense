@@ -9,6 +9,10 @@ const API_ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
     status: 429,
     message: "Too many requests right now — try again in a minute, or try an example.",
   },
+  quota_exhausted: {
+    status: 429,
+    message: "The free AI quota for today is used up. Try an example, or come back tomorrow.",
+  },
   bad_ai_response: { status: 502, message: "We couldn't read the formula this time. Please try again." },
   ai_unavailable: {
     status: 503,

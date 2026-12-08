@@ -84,7 +84,8 @@ describe("POST /api/explain", () => {
   });
 
   it.each([
-    ["the AI quota is used up", "AiRateLimitError", 429, "rate_limited"],
+    ["the AI's per-minute limit is hit", "AiRateLimitError", 429, "rate_limited"],
+    ["the AI's daily quota is used up", "AiDailyQuotaError", 429, "quota_exhausted"],
     ["the AI answers nonsense", "AiBadResponseError", 502, "bad_ai_response"],
     ["the AI is overloaded", "AiUnavailableError", 503, "ai_unavailable"],
   ] as const)("answers %s with a friendly error", async (_label, failure, status, error) => {

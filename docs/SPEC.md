@@ -101,7 +101,9 @@ Es una sola página que cambia de estado. No hay navegación entre páginas.
 - **Hay varias fórmulas en la foto y no hay círculo** en el modo completo: se explica la más
   destacada y se avisa de que se puede rodear otra.
 - **Límite de la IA alcanzado** (429): "Too many requests right now — try again in a minute, or
-  try an example."
+  try an example." Si lo que se ha acabado es la **cuota diaria** de Gemini (su error lo indica,
+  "PerDay"), esperar un minuto no sirve: "The free AI quota for today is used up. Try an example,
+  or come back tomorrow." (`quota_exhausted`).
 - **Sin conexión o error genérico:** mensaje amable y botón "Try again".
 
 ### 4.5 Diseño
@@ -204,7 +206,7 @@ Cuerpo de los errores (JSON), con un código estable y un mensaje amable en ingl
 usa solo el código y muestra su propio texto en el idioma elegido:
 
 ```json
-{ "error": "invalid_request" | "image_too_large" | "rate_limited" | "bad_ai_response" | "ai_unavailable" | "server_error",
+{ "error": "invalid_request" | "image_too_large" | "rate_limited" | "quota_exhausted" | "bad_ai_response" | "ai_unavailable" | "server_error",
   "message": "Too many requests right now — try again in a minute, or try an example." }
 ```
 
@@ -213,6 +215,7 @@ usa solo el código y muestra su propio texto en el idioma elegido:
 | 400  | `invalid_request` |
 | 413  | `image_too_large` |
 | 429  | `rate_limited`    |
+| 429  | `quota_exhausted` |
 | 502  | `bad_ai_response` |
 | 503  | `ai_unavailable`  |
 | 500  | `server_error`    |

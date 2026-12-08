@@ -1,6 +1,13 @@
 import { ApiError } from "@google/genai";
 import { describe, expect, it, vi } from "vitest";
-import { AiBadResponseError, AiRateLimitError, AiUnavailableError, explainPhoto, type GenerateJson } from "./gemini";
+import {
+  AiBadResponseError,
+  AiDailyQuotaError,
+  AiRateLimitError,
+  AiUnavailableError,
+  explainPhoto,
+  type GenerateJson,
+} from "./gemini";
 
 const image = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
 const symbolRequest = { mode: "symbol", image, language: "en", question: "meaning" } as const;
@@ -99,8 +106,16 @@ describe("explainPhoto", () => {
 
   it("turns Gemini's 429 into a rate-limit error without retrying", async () => {
     const generate = vi.fn<GenerateJson>().mockRejectedValue(new ApiError({ message: "quota", status: 429 }));
-    await expect(explainPhoto(symbolRequest, generate)).rejects.toBeInstanceOf(AiRateLimitError);
+    const error = await explainPhoto(symbolRequest, generate).catch((failure: unknown) => failure);
+    expect(error).toBeInstanceOf(AiRateLimitError);
+    expect(error).not.toBeInstanceOf(AiDailyQuotaError);
     expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells the daily quota apart from the per-minute limit", async () => {
+    const message = '{"error":{"details":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}}';
+    const generate = vi.fn<GenerateJson>().mockRejectedValue(new ApiError({ message, status: 429 }));
+    await expect(explainPhoto(symbolRequest, generate)).rejects.toBeInstanceOf(AiDailyQuotaError);
   });
 
   it.each([503, 504])("turns Gemini's %i into an unavailable error without retrying", async (status) => {

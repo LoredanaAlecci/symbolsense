@@ -76,6 +76,7 @@ export const nb: Messages = {
     invalid_request: "Noe gikk galt med bildet. Prøv igjen.",
     image_too_large: "Bildet er for stort. Prøv et mindre bilde.",
     rate_limited: "For mange forespørsler akkurat nå – prøv igjen om et minutt, eller prøv et eksempel.",
+    quota_exhausted: "Dagens gratiskvote for KI-en er brukt opp. Prøv et eksempel, eller kom tilbake i morgen.",
     bad_ai_response: "Vi klarte ikke å lese formelen denne gangen. Prøv igjen.",
     ai_unavailable: "KI-en er svært opptatt akkurat nå. Prøv igjen om et minutt, eller prøv et eksempel.",
     server_error: "Noe gikk galt hos oss. Prøv igjen.",

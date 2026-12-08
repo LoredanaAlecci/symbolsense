@@ -76,6 +76,7 @@ export const es: Messages = {
     invalid_request: "Algo ha fallado con esa foto. Inténtalo de nuevo.",
     image_too_large: "Esa foto es demasiado grande. Prueba con una más pequeña.",
     rate_limited: "Demasiadas peticiones ahora mismo: inténtalo dentro de un minuto o prueba un ejemplo.",
+    quota_exhausted: "Se ha agotado la cuota gratuita de IA de hoy. Prueba un ejemplo o vuelve mañana.",
     bad_ai_response: "Esta vez no hemos podido leer la fórmula. Inténtalo de nuevo.",
     ai_unavailable: "La IA está muy ocupada ahora mismo. Inténtalo dentro de un minuto o prueba un ejemplo.",
     server_error: "Algo ha fallado por nuestra parte. Inténtalo de nuevo.",
