@@ -1,16 +1,19 @@
 "use client";
 
+import type { ExampleId } from "@/lib/schemas";
 import { AddPhotoButton } from "./AddPhotoButton";
+import { ExamplePicker } from "./ExamplePicker";
 import { LanguageSelect } from "./LanguageSelect";
 import { useImageDrop } from "./use-image-drop";
 
 interface HomeScreenProps {
   error: string | null;
   onFile: (file: File) => void;
+  onExample: (example: ExampleId) => void;
 }
 
 /** Start screen: the actions sit at the bottom, within reach of the thumb. */
-export function HomeScreen({ error, onFile }: HomeScreenProps) {
+export function HomeScreen({ error, onFile, onExample }: HomeScreenProps) {
   const { dragging, dropHandlers } = useImageDrop(onFile);
 
   return (
@@ -30,6 +33,7 @@ export function HomeScreen({ error, onFile }: HomeScreenProps) {
           </p>
         )}
         <AddPhotoButton onFile={onFile} />
+        <ExamplePicker onExample={onExample} />
         <LanguageSelect />
         <p className="text-center text-xs text-muted">Photos are sent to Google Gemini to answer you. We never store them.</p>
       </div>

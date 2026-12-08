@@ -6,6 +6,7 @@ import { SentPhoto } from "./SentPhoto";
 interface NotExplainedScreenProps {
   photo: HTMLCanvasElement;
   request: ExplainRequest;
+  preview: string;
   status: "no_formula" | "unclear_mark";
   message: string;
   onAdjustMarks: () => void;
@@ -13,7 +14,7 @@ interface NotExplainedScreenProps {
 }
 
 /** The AI found no formula, or could not tell what was circled (SPEC 4.4). */
-export function NotExplainedScreen({ photo, request, status, message, onAdjustMarks, onNewPhoto }: NotExplainedScreenProps) {
+export function NotExplainedScreen({ photo, request, preview, status, message, onAdjustMarks, onNewPhoto }: NotExplainedScreenProps) {
   const unclear = status === "unclear_mark";
   // The likely fix comes first: circle again, or take a better photo.
   const actions = unclear
@@ -36,7 +37,7 @@ export function NotExplainedScreen({ photo, request, status, message, onAdjustMa
         </button>
       ))}
     >
-      <SentPhoto photo={photo} request={request} />
+      <SentPhoto photo={photo} request={request} preview={preview} />
       <p>
         <RichText text={message} />
       </p>

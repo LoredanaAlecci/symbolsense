@@ -5,13 +5,14 @@ import { SentPhoto } from "./SentPhoto";
 interface FailedScreenProps {
   photo: HTMLCanvasElement;
   request: ExplainRequest;
+  preview: string;
   message: string;
   onRetry: () => void;
   onAdjustMarks: () => void;
 }
 
 /** The request failed (offline, AI limit, server error): a friendly message and a way out. */
-export function FailedScreen({ photo, request, message, onRetry, onAdjustMarks }: FailedScreenProps) {
+export function FailedScreen({ photo, request, preview, message, onRetry, onAdjustMarks }: FailedScreenProps) {
   return (
     <Screen
       title="That didn't work"
@@ -27,7 +28,7 @@ export function FailedScreen({ photo, request, message, onRetry, onAdjustMarks }
         </>
       }
     >
-      <SentPhoto photo={photo} request={request} />
+      <SentPhoto photo={photo} request={request} preview={preview} />
       <p role="alert">{message}</p>
     </Screen>
   );

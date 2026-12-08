@@ -4,14 +4,15 @@ import type { ExplainRequest } from "@/lib/schemas";
 interface SentPhotoProps {
   photo: HTMLCanvasElement;
   request: ExplainRequest;
+  /** The marked image as a data URL. */
+  preview: string;
 }
 
-/** A thumbnail of the image that was sent, red marks included. */
-export function SentPhoto({ photo, request }: SentPhotoProps) {
-  if (!("image" in request)) return null;
+/** A thumbnail of the photo that was asked about, red marks included. */
+export function SentPhoto({ photo, request, preview }: SentPhotoProps) {
   return (
     <Image
-      src={request.image}
+      src={preview}
       alt={request.mode === "symbol" ? "Your photo, with the symbol you circled" : "Your photo"}
       width={photo.width}
       height={photo.height}

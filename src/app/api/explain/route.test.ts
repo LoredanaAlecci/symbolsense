@@ -1,6 +1,7 @@
 import { ApiError } from "@google/genai";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import type * as Gemini from "@/lib/ai/gemini";
+import type * as ExampleAnswers from "@/lib/example-answers";
 import { MAX_IMAGE_BYTES } from "@/lib/schemas";
 
 vi.mock("@/lib/ai/gemini", async (importOriginal) => ({
@@ -8,15 +9,19 @@ vi.mock("@/lib/ai/gemini", async (importOriginal) => ({
   explainPhoto: vi.fn(),
 }));
 
+vi.mock("@/lib/example-answers", () => ({ exampleAnswer: vi.fn() }));
+
 // The route keeps its cache in module state: each test loads a fresh copy.
 let POST: (request: Request) => Promise<Response>;
 let gemini: typeof Gemini;
 let explain: Mock<typeof Gemini.explainPhoto>;
+let example: Mock<typeof ExampleAnswers.exampleAnswer>;
 
 beforeEach(async () => {
   vi.resetModules();
   gemini = await import("@/lib/ai/gemini");
   explain = vi.mocked(gemini.explainPhoto);
+  example = vi.mocked((await import("@/lib/example-answers")).exampleAnswer);
   ({ POST } = await import("./route"));
 });
 
@@ -63,7 +68,7 @@ describe("POST /api/explain", () => {
     ["an unknown mode", { ...valid, mode: "poem" }],
     ["an image that is not a data URL", { ...valid, image: "https://example.com/a.jpg" }],
     ["a note over 150 characters", { ...valid, note: "x".repeat(151) }],
-    ["an example request (not available yet)", { exampleId: "example-1", mode: "symbol", language: "en" }],
+    ["an unknown example", { exampleId: "example-9", mode: "symbol", language: "en" }],
   ])("rejects %s with 400", async (_label, body) => {
     await expectError(await post(body), 400, "invalid_request");
     expect(explain).not.toHaveBeenCalled();
@@ -140,6 +145,35 @@ describe("POST /api/explain", () => {
     const cached = await post({ ...valid, note: "question 0" }, ip);
     expect(cached.status).toBe(200);
     expect(await cached.json()).toEqual({ ...okAnswer, source: "cache" });
+  });
+
+  it("serves an example from the pre-generated answers without calling the AI", async () => {
+    const answer = { ...okAnswer, source: "example" } as const;
+    example.mockReturnValue(answer);
+    const request = { exampleId: "example-1", mode: "symbol", language: "es" };
+    const response = await post({ ...request, question: "why", note: "ignored" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(answer);
+    expect(example).toHaveBeenCalledWith(request);
+    expect(explain).not.toHaveBeenCalled();
+  });
+
+  it("does not count examples against the limit", async () => {
+    example.mockReturnValue({ ...okAnswer, source: "example" });
+    explain.mockResolvedValue(okAnswer);
+    const ip = { "x-forwarded-for": "203.0.113.7" };
+    for (let i = 0; i < 12; i++) await post({ exampleId: "example-2", mode: "full", language: "en" }, ip);
+    expect((await post(valid, ip)).status).toBe(200);
+  });
+
+  it("answers 500 if the example answers cannot be read", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    example.mockImplementation(() => {
+      throw new TypeError("broken file");
+    });
+    await expectError(await post({ exampleId: "example-1", mode: "full", language: "en" }), 500, "server_error");
+    expect(log).toHaveBeenCalledWith(expect.any(String), "TypeError");
+    log.mockRestore();
   });
 
   it("logs the HTTP status of Gemini errors, not their message", async () => {

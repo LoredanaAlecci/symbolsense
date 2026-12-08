@@ -65,6 +65,25 @@ describe("explainPhoto", () => {
     expect(generate).toHaveBeenCalledTimes(2);
   });
 
+  it("says which fields broke the schema, without their content", async () => {
+    const secret = "the student's private words";
+    const broken = { ...fullAnswer, symbols: [{ ...symbolAnswer.symbol, pitfall: "" }], summary: secret, context: 7 };
+    const generate = answers(JSON.stringify(broken), JSON.stringify(broken));
+    const error = await explainPhoto(fullRequest, generate).catch((failure: unknown) => failure);
+    expect(error).toBeInstanceOf(AiBadResponseError);
+    expect((error as Error).message).toContain("symbols.0.pitfall: too_small");
+    expect((error as Error).message).toContain("context: invalid_type");
+    expect((error as Error).message).not.toContain(secret);
+  });
+
+  it.each([
+    ["empty", undefined, "empty response"],
+    ["not JSON", "{", "not JSON"],
+  ])("explains an answer that is %s", async (_label, text, problem) => {
+    const error = await explainPhoto(symbolRequest, answers(text, text)).catch((failure: unknown) => failure);
+    expect((error as Error).message).toContain(problem);
+  });
+
   it("turns Gemini's 429 into a rate-limit error without retrying", async () => {
     const generate = vi.fn<GenerateJson>().mockRejectedValue(new ApiError({ message: "quota", status: 429 }));
     await expect(explainPhoto(symbolRequest, generate)).rejects.toBeInstanceOf(AiRateLimitError);

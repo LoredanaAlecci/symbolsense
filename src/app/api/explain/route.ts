@@ -1,6 +1,8 @@
 import { AiBadResponseError, AiRateLimitError, AiUnavailableError, explainPhoto } from "@/lib/ai/gemini";
 import { apiError } from "@/lib/api-errors";
 import { cacheKey, createResponseCache } from "@/lib/cache";
+import { describeFailure } from "@/lib/describe-failure";
+import { exampleAnswer } from "@/lib/example-answers";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { decodedByteLength, explainRequestSchema, type ExplainResponse, MAX_IMAGE_BYTES } from "@/lib/schemas";
 
@@ -15,11 +17,14 @@ function fromCache(response: ExplainResponse): ExplainResponse {
   return response.status === "ok" ? { ...response, source: "cache" } : response;
 }
 
-// The error's type and HTTP status (Gemini's ApiError has one), never its message:
-// messages can echo parts of the request.
-function describeFailure(error: unknown): string {
-  if (!(error instanceof Error)) return typeof error;
-  return "status" in error && typeof error.status === "number" ? `${error.name} ${error.status}` : error.name;
+/** A failed call to Gemini as a friendly error; anything unexpected is logged without details. */
+function aiFailure(error: unknown): Response {
+  if (error instanceof AiRateLimitError) return apiError("rate_limited");
+  if (error instanceof AiUnavailableError) return apiError("ai_unavailable");
+  if (error instanceof AiBadResponseError) return apiError("bad_ai_response");
+  // Never the photo, the note or the key.
+  console.error("POST /api/explain failed:", describeFailure(error));
+  return apiError("server_error");
 }
 
 /**
@@ -40,8 +45,15 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) return apiError("invalid_request");
   const explainRequest = parsed.data;
 
-  // Pre-generated examples arrive in a later step (SPEC 5.4).
-  if ("exampleId" in explainRequest) return apiError("invalid_request");
+  // Pre-generated answers: no quota spent, so neither the cache nor the limit applies.
+  if ("exampleId" in explainRequest) {
+    try {
+      return Response.json(exampleAnswer(explainRequest));
+    } catch (error) {
+      console.error("POST /api/explain example failed:", describeFailure(error));
+      return apiError("server_error");
+    }
+  }
   if (decodedByteLength(explainRequest.image) > MAX_IMAGE_BYTES) return apiError("image_too_large");
 
   const key = cacheKey(explainRequest);
@@ -57,11 +69,6 @@ export async function POST(request: Request): Promise<Response> {
     cache.set(key, response);
     return Response.json(response);
   } catch (error) {
-    if (error instanceof AiRateLimitError) return apiError("rate_limited");
-    if (error instanceof AiUnavailableError) return apiError("ai_unavailable");
-    if (error instanceof AiBadResponseError) return apiError("bad_ai_response");
-    // Never the photo, the note or the key.
-    console.error("POST /api/explain failed:", describeFailure(error));
-    return apiError("server_error");
+    return aiFailure(error);
   }
 }

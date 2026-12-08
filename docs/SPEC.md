@@ -260,6 +260,26 @@ la cuota**:
    repositorio. Los
    ejemplos se sirven desde ese archivo sin gastar cuota (`source: "example"`). En los ejemplos,
    el trazo es fijo y no se puede redibujar (o, si se redibuja, pasa a ser una petición normal).
+   - Un ejemplo se abre en la pantalla de marcar con su trazo ya dibujado. Se pide la respuesta
+     pregenerada mientras el usuario no cambie nada: en el modo símbolo, el mismo trazo, la
+     pregunta "What does it mean?" y sin nota; en el modo completo, su trazo o ninguno. Si añade
+     o redibuja un trazo, o cambia la pregunta o la nota, se envía la foto como una petición
+     normal.
+   - Los ejemplos son: varianza poblacional (se rodea μ), energía potencial gravitatoria (G) y
+     tamaño de muestra para una proporción (z_{α/2}). Están definidos, con su trazo, en
+     `src/lib/examples.ts`.
+   - El script prepara cada foto igual que el navegador (5.1) con `@napi-rs/canvas` y se ejecuta
+     con `tsx` (dependencias solo de desarrollo). `--preview` solo dibuja las fotos marcadas, sin
+     llamar a Gemini.
+   - Guarda cada respuesta en cuanto llega y se salta las que ya existen: si la cuota se acaba a
+     mitad, al relanzarlo solo pide las que faltan. No guarda `no_formula` ni `unclear_mark`.
+   - Los ejemplos se sirven antes de la caché y del límite por IP. Un test comprueba que el
+     archivo tiene las 18 respuestas y que son válidas.
+   - Las 18 respuestas se generaron con `gemini-3.6-flash` (7–8 de diciembre de 2026) y se
+     revisaron a mano. Se retocaron tres detalles: un contexto con una palabra en inglés
+     ("Física Classical"), un `otherFormulasDetected` marcado por error y un "Pass på" que
+     comentaba la letra en vez de un error típico. El plan gratuito también limita las peticiones
+     por minuto, así que el script espera 15 s entre llamadas.
 2. **Caché en memoria** en el servidor, con un tamaño máximo. La clave es un hash SHA-256 de la
    imagen enviada + el modo + la pregunta + la nota + el idioma (`source: "cache"`).
    - Guarda como máximo 100 respuestas; al llenarse, borra la que lleva más tiempo sin usarse.

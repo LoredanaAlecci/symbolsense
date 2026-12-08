@@ -66,14 +66,31 @@ function toResponseSchema(schema: z.ZodType): unknown {
   return jsonSchema;
 }
 
-function parseOutput<T>(schema: z.ZodType<T>, text: string | undefined): T | null {
-  if (!text) return null;
+type ParsedOutput<T> = { ok: true; data: T } | { ok: false; problem: string };
+
+// Where the output broke the schema ("symbols.2.pitfall: too_small"), never the content.
+function describeIssues(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[] = []): string[] {
+  return issues.flatMap((issue) => {
+    const path = [...prefix, ...issue.path];
+    if (issue.code === "invalid_union") {
+      return issue.errors.flatMap((branch) => describeIssues(branch, path));
+    }
+    return [`${path.map(String).join(".") || "(root)"}: ${issue.code}`];
+  });
+}
+
+function parseOutput<T>(schema: z.ZodType<T>, text: string | undefined): ParsedOutput<T> {
+  if (!text) return { ok: false, problem: "empty response" };
+  let json: unknown;
   try {
-    const result = schema.safeParse(JSON.parse(text));
-    return result.success ? result.data : null;
+    json = JSON.parse(text);
   } catch {
-    return null;
+    return { ok: false, problem: "not JSON" };
   }
+  const result = schema.safeParse(json);
+  return result.success
+    ? { ok: true, data: result.data }
+    : { ok: false, problem: describeIssues(result.error.issues).join(", ") };
 }
 
 /** Asks once and retries once if the answer does not match the schema (SPEC 5.3). */
@@ -83,6 +100,7 @@ async function askValidated<T>(schema: z.ZodType<T>, request: PhotoRequest, gene
     prompt: buildPrompt(request),
     responseJsonSchema: toResponseSchema(schema),
   };
+  let problem = "";
   for (let attempt = 0; attempt < 2; attempt++) {
     let text: string | undefined;
     try {
@@ -96,9 +114,10 @@ async function askValidated<T>(schema: z.ZodType<T>, request: PhotoRequest, gene
       throw error;
     }
     const output = parseOutput(schema, text);
-    if (output) return output;
+    if (output.ok) return output.data;
+    problem = output.problem;
   }
-  throw new AiBadResponseError("Gemini returned invalid output twice");
+  throw new AiBadResponseError(`Gemini returned invalid output twice (last: ${problem})`);
 }
 
 /** Explains a photo with Gemini and shapes the answer as the API response. */

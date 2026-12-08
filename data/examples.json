@@ -1,0 +1,528 @@
+{
+  "example-1": {
+    "symbol": {
+      "en": {
+        "status": "ok",
+        "formulaLatex": "\\sigma^2 = \\frac{1}{N} \\sum_{i=1}^{N} (x_i - \\mu)^2",
+        "context": "Statistics — population variance",
+        "symbol": {
+          "latex": "\\mu",
+          "name": "mu",
+          "howToRead": "mew",
+          "meaning": "The population mean (arithmetic average of all data points in the population).",
+          "pitfall": "Do not confuse $\\mu$, which is the true mean of an entire population, with $\\bar{x}$, which is the sample mean calculated from a subset of the population.",
+          "answer": "The symbol $\\mu$ represents the population mean, which is the average of all $N$ data values in the population."
+        },
+        "source": "example",
+        "mode": "symbol"
+      },
+      "nb": {
+        "status": "ok",
+        "formulaLatex": "\\sigma^{2} = \\frac{1}{N} \\sum_{i=1}^{N} (x_{i} - \\mu)^{2}",
+        "context": "Statistikk — populasjonsvarians",
+        "symbol": {
+          "latex": "\\mu",
+          "name": "mu",
+          "howToRead": "my",
+          "meaning": "Populasjonsgjennomsnittet (forventningsverdien) til datagrunnlaget.",
+          "pitfall": "Ikke forveksl $\\mu$ (sann gjennomsnittsverdi for hele populasjonen) med $\\bar{x}$ (gjennomsnittet av et utvalg/en stikkprøve).",
+          "answer": "Symbolen $\\mu$ representerer populasjonsgjennomsnittet (forventningsverdien) i formelen for populasjonsvarians."
+        },
+        "source": "example",
+        "mode": "symbol"
+      },
+      "es": {
+        "status": "ok",
+        "formulaLatex": "\\sigma^2 = \\frac{1}{N} \\sum_{i=1}^{N} (x_i - \\mu)^2",
+        "context": "Estadística — Varianza poblacional",
+        "symbol": {
+          "latex": "\\mu",
+          "name": "Mu (media poblacional)",
+          "howToRead": "mu",
+          "meaning": "Representa el valor promedio o media de toda la población de datos.",
+          "pitfall": "No debe confundirse con $\\bar{x}$, que se utiliza para representar la media de una muestra en lugar de la población completa.",
+          "answer": "El símbolo $\\mu$ representa la media poblacional. En esta fórmula de varianza, se resta a cada dato $x_i$ para calcular cuánto se desvía cada punto respecto al promedio total."
+        },
+        "source": "example",
+        "mode": "symbol"
+      }
+    },
+    "full": {
+      "en": {
+        "status": "ok",
+        "formulaLatex": "\\sigma^{2} = \\frac{1}{N} \\sum_{i=1}^{N} (x_{i} - \\mu)^{2}",
+        "context": "Statistics — population variance",
+        "summary": "This formula defines the population variance $\\sigma^2$, which measures the average squared deviation of each data point $x_i$ from the population mean $\\mu$.",
+        "symbols": [
+          {
+            "latex": "\\sigma^2",
+            "name": "population variance",
+            "howToRead": "sigma squared",
+            "meaning": "The measure of dispersion or spread for an entire population.",
+            "pitfall": "Do not confuse this with sample variance $s^2$, which divides by $N-1$ instead of $N$."
+          },
+          {
+            "latex": "N",
+            "name": "population size",
+            "howToRead": "capital N",
+            "meaning": "The total number of observations or items in the population."
+          },
+          {
+            "latex": "\\sum",
+            "name": "summation operator",
+            "howToRead": "sum from i equals 1 to N",
+            "meaning": "Instructs to add up the squared differences for all index values $i$ from 1 to $N$."
+          },
+          {
+            "latex": "x_i",
+            "name": "individual observation",
+            "howToRead": "x sub i",
+            "meaning": "The $i$-th data point in the population."
+          },
+          {
+            "latex": "\\mu",
+            "name": "population mean",
+            "howToRead": "mu",
+            "meaning": "The arithmetic average of all values in the population.",
+            "pitfall": "Represents the population mean, whereas $\\bar{x}$ denotes a sample mean."
+          }
+        ],
+        "otherFormulasDetected": false,
+        "source": "example",
+        "mode": "full"
+      },
+      "nb": {
+        "status": "ok",
+        "formulaLatex": "\\sigma^2 = \\frac{1}{N} \\sum_{i=1}^{N} (x_i - \\mu)^2",
+        "context": "Statistikk — populasjonsvarians",
+        "summary": "Formelen beregner populasjonsvariansen, som måler den gjennomsnittlige kvadratiske avstanden fra hver observasjon til populasjonsgjennomsnittet. Den gir et mål på spredningen i et datasett.",
+        "symbols": [
+          {
+            "latex": "\\sigma^2",
+            "name": "Populasjonsvarians",
+            "howToRead": "sigma i andre / sigma kvadrat",
+            "meaning": "Målet på spredning i hele populasjonen.",
+            "pitfall": "Må ikke forveksles med utvalgsvarians $s^2$, som deler på $n - 1$ i stedet for $N$."
+          },
+          {
+            "latex": "N",
+            "name": "Populasjonsstørrelse",
+            "howToRead": "stor N",
+            "meaning": "Det totale antallet observasjoner eller enheter i populasjonen."
+          },
+          {
+            "latex": "\\sum_{i=1}^{N}",
+            "name": "Summasjonstegn",
+            "howToRead": "summen fra i lik 1 til N",
+            "meaning": "Angir at vi skal summere uttrykket som følger for alle verdier av indeksen $i$ fra $1$ til $N$."
+          },
+          {
+            "latex": "x_i",
+            "name": "Observasjon",
+            "howToRead": "x i-te",
+            "meaning": "Verdien til den $i$-te observasjonen i populasjonen."
+          },
+          {
+            "latex": "\\mu",
+            "name": "Populasjonsgjennomsnitt",
+            "howToRead": "my",
+            "meaning": "Det sanne gjennomsnittet (forventningsverdien) til hele populasjonen."
+          }
+        ],
+        "otherFormulasDetected": false,
+        "source": "example",
+        "mode": "full"
+      },
+      "es": {
+        "status": "ok",
+        "formulaLatex": "\\sigma^2 = \\frac{1}{N} \\sum_{i=1}^{N} (x_i - \\mu)^2",
+        "context": "Estadística — Varianza poblacional",
+        "summary": "Esta fórmula calcula la varianza poblacional $\\sigma^2$, que mide la dispersión promedio de los datos con respecto a la media poblacional $\\mu$.",
+        "symbols": [
+          {
+            "latex": "\\sigma^2",
+            "name": "varianza poblacional",
+            "howToRead": "sigma al cuadrado",
+            "meaning": "Representa la varianza de toda la población, midiendo qué tan dispersos están los datos alrededor de la media.",
+            "pitfall": "No debe confundirse con $s^2$, que es la varianza muestral y suele dividirse por $N-1$ en lugar de $N$ para ser un estimador insesgado."
+          },
+          {
+            "latex": "N",
+            "name": "tamaño de la población",
+            "howToRead": "N mayúscula",
+            "meaning": "Es el número total de elementos o observaciones que componen la población completa.",
+            "pitfall": "A diferencia de $n$ minúscula (que suele denotar el tamaño de una muestra), $N$ representa la totalidad del conjunto poblacional."
+          },
+          {
+            "latex": "\\sum_{i=1}^{N}",
+            "name": "sumatorio",
+            "howToRead": "suma desde i igual a 1 hasta N",
+            "meaning": "Indica la suma de la expresión $(x_i - \\mu)^2$ evaluada para cada índice $i$ desde $1$ hasta $N$.",
+            "pitfall": "Asegúrate de sumar todos los términos antes de dividir el resultado entre $N$."
+          },
+          {
+            "latex": "x_i",
+            "name": "valor de la i-ésima observación",
+            "howToRead": "x sub i",
+            "meaning": "Representa cada dato o valor individual dentro de la población.",
+            "pitfall": "El subíndice $i$ identifica la posición de cada elemento particular."
+          },
+          {
+            "latex": "\\mu",
+            "name": "media poblacional",
+            "howToRead": "mu",
+            "meaning": "Es el valor promedio o media aritmética de toda la población.",
+            "pitfall": "No confundir con $\\bar{x}$, que se utiliza para referirse a la media de una muestra."
+          }
+        ],
+        "otherFormulasDetected": false,
+        "mode": "full",
+        "source": "example"
+      }
+    }
+  },
+  "example-2": {
+    "symbol": {
+      "nb": {
+        "status": "ok",
+        "formulaLatex": "U_g(r) = -G \\frac{Mm}{r}",
+        "context": "Fysikk — gravitasjonspotensiell energi",
+        "symbol": {
+          "latex": "G",
+          "name": "gravitasjonskonstanten",
+          "howToRead": "stor G",
+          "meaning": "Den universelle gravitasjonskonstanten som bestemmer tiltrekningskraften mellom to masser. Den har en konstant verdi på ca. $6{,}674 \\times 10^{-11} \\text{ N}\\cdot\\text{m}^2/\\text{kg}^2$.",
+          "pitfall": "Ikke forveksle stor $G$ (universell gravitasjonskonstant) med liten $g$ (tyngdeakselerasjon, ca. $9{,}81 \\text{ m/s}^2$ ved jordoverflaten).",
+          "answer": "Symbolet $G$ står for den universelle gravitasjonskonstanten."
+        },
+        "source": "example",
+        "mode": "symbol"
+      },
+      "es": {
+        "status": "ok",
+        "formulaLatex": "U_g(r) = -G \\frac{Mm}{r}",
+        "context": "Física — Energía potencial gravitatoria",
+        "symbol": {
+          "latex": "G",
+          "name": "Constante de gravitación universal",
+          "howToRead": "G mayúscula o constante de gravitación",
+          "meaning": "Es una constante física fundamental que determina la intensidad de la fuerza de atracción gravitatoria entre dos cuerpos con masa. Su valor aproximado es $6.674 \\times 10^{-11} \\text{ N}\\cdot\\text{m}^2/\\text{kg}^2$.",
+          "pitfall": "No debe confundirse con la $g$ minúscula, que representa la aceleración de la gravedad local en la superficie terrestre (aproximadamente $9.81 \\text{ m/s}^2$). La $G$ mayúscula es una constante universal, válida en todo el universo.",
+          "answer": "El símbolo circulado es la constante de gravitación universal, $G$, una constante fundamental utilizada para calcular la fuerza y energía potencial gravitatoria entre dos masas."
+        },
+        "source": "example",
+        "mode": "symbol"
+      },
+      "en": {
+        "status": "ok",
+        "formulaLatex": "U_g(r) = -G \\frac{M m}{r}",
+        "context": "Physics — Gravitational Potential Energy",
+        "symbol": {
+          "latex": "G",
+          "name": "Gravitational constant",
+          "howToRead": "capital G or Newtonian constant of gravitation",
+          "meaning": "An empirical physical constant involved in the calculation of gravitational effects in Sir Isaac Newton's law of universal gravitation and in Albert Einstein's theory of general relativity.",
+          "pitfall": "Do not confuse capital $G$ (the universal gravitational constant, approximately $6.674 \\times 10^{-11} \\text{ N}\\cdot\\text{m}^2/\\text{kg}^2$) with lowercase $g$ (local acceleration due to gravity, approximately $9.81 \\text{ m}/\\text{s}^2$ near Earth's surface).",
+          "answer": "The symbol $G$ represents the universal gravitational constant, which scales the magnitude of the gravitational force and potential energy between two masses."
+        },
+        "source": "example",
+        "mode": "symbol"
+      }
+    },
+    "full": {
+      "nb": {
+        "status": "ok",
+        "formulaLatex": "U_g(r) = -G \\frac{M m}{r}",
+        "context": "Fysikk — Gravitasjonell potensiell energi",
+        "summary": "Formelen beregner den gravitasjonelle potensielle energien til et to-legeme-system som funksjon av avstanden mellom legemenes massesentre.",
+        "symbols": [
+          {
+            "latex": "U_g(r)",
+            "name": "Gravitasjonell potensiell energi",
+            "howToRead": "U av g som funksjon av r",
+            "meaning": "Den potensielle energien i gravitasjonsfeltet ved avstand $r$, der referansen er satt til null ved uendelig avstand.",
+            "pitfall": "Ikke forveksle med lokal potensiell energi $mgh$, som kun gjelder nær jordoverflaten."
+          },
+          {
+            "latex": "G",
+            "name": "Gravitasjonskonstanten",
+            "howToRead": "G",
+            "meaning": "Empirisk fysisk konstant som bestemmer styrken til gravitasjonskreftene."
+          },
+          {
+            "latex": "M",
+            "name": "Masse til det første legemet",
+            "howToRead": "stor M",
+            "meaning": "Massen til det største legemet (for eksempel jorden eller solen)."
+          },
+          {
+            "latex": "m",
+            "name": "Masse til det andre legemet",
+            "howToRead": "liten m",
+            "meaning": "Massen til det mindre legemet (for eksempel en satellitt eller en planet)."
+          },
+          {
+            "latex": "r",
+            "name": "Avstand",
+            "howToRead": "r",
+            "meaning": "Avstanden mellom sentrene til de to massene."
+          }
+        ],
+        "otherFormulasDetected": false,
+        "source": "example",
+        "mode": "full"
+      },
+      "es": {
+        "status": "ok",
+        "formulaLatex": "U_g(r) = -G \\frac{M m}{r}",
+        "context": "Física clásica — Gravitación y energía potencial",
+        "summary": "Esta fórmula define la energía potencial gravitatoria entre dos masas puntuales o esféricamente simétricas separadas por una distancia $r$, tomando como referencia el cero en el infinito.",
+        "symbols": [
+          {
+            "latex": "U_g(r)",
+            "name": "Energía potencial gravitatoria",
+            "howToRead": "U sub g de r",
+            "meaning": "Función que representa la energía potencial gravitatoria como función de la distancia $r$.",
+            "pitfall": "El signo negativo indica que la fuerza gravitatoria es atractiva y la energía disminuye al acercarse las masas."
+          },
+          {
+            "latex": "G",
+            "name": "Constante de gravitación universal",
+            "howToRead": "G mayúscula",
+            "meaning": "Constante física fundamental que determina la intensidad de la fuerza gravitatoria ($G \\approx 6.674 \\times 10^{-11} \\text{ N}\\cdot\\text{m}^2/\\text{kg}^2$)."
+          },
+          {
+            "latex": "M",
+            "name": "Masa del primer cuerpo",
+            "howToRead": "M mayúscula",
+            "meaning": "Masa de uno de los dos objetos (habitualmente el cuerpo más masivo, como un planeta o estrella)."
+          },
+          {
+            "latex": "m",
+            "name": "Masa del segundo cuerpo",
+            "howToRead": "m minúscula",
+            "meaning": "Masa del segundo objeto (por ejemplo, un satélite o partícula)."
+          },
+          {
+            "latex": "r",
+            "name": "Distancia de separación",
+            "howToRead": "r",
+            "meaning": "Distancia entre los centros de masa de los dos objetos.",
+            "pitfall": "No confundir con el radio de un planeta; es la distancia total entre los centros de masa."
+          }
+        ],
+        "otherFormulasDetected": false,
+        "source": "example",
+        "mode": "full"
+      },
+      "en": {
+        "status": "ok",
+        "formulaLatex": "U_g(r) = -G \\frac{Mm}{r}",
+        "context": "Physics — Gravitational Potential Energy",
+        "summary": "This formula defines the gravitational potential energy between two point masses (or spherically symmetric bodies) as a function of the distance separating their centers.",
+        "symbols": [
+          {
+            "latex": "U_g(r)",
+            "name": "Gravitational potential energy",
+            "howToRead": "U sub g of r",
+            "meaning": "The gravitational potential energy of the system as a function of separation distance $r$, taking zero potential energy at infinite separation.",
+            "pitfall": "Do not confuse this with local gravitational potential energy near Earth's surface ($mgh$). The negative sign indicates an attractive bound system."
+          },
+          {
+            "latex": "G",
+            "name": "Gravitational constant",
+            "howToRead": "capital G",
+            "meaning": "Empirical physical constant involved in the calculation of gravitational effects (approx. $6.674 \\times 10^{-11} \\text{ N}\\cdot\\text{m}^2/\\text{kg}^2$).",
+            "pitfall": "Do not confuse capital $G$ (universal constant) with lowercase $g$ (local acceleration due to gravity, $\\approx 9.81 \\text{ m/s}^2$)."
+          },
+          {
+            "latex": "M",
+            "name": "Mass of primary body",
+            "howToRead": "capital M",
+            "meaning": "Mass of the larger or central celestial object (such as a planet or star)."
+          },
+          {
+            "latex": "m",
+            "name": "Mass of secondary body",
+            "howToRead": "lowercase m",
+            "meaning": "Mass of the smaller object interacting with the primary mass (such as a satellite or particle)."
+          },
+          {
+            "latex": "r",
+            "name": "Separation distance",
+            "howToRead": "r",
+            "meaning": "Distance between the centers of mass of the two bodies."
+          }
+        ],
+        "otherFormulasDetected": false,
+        "source": "example",
+        "mode": "full"
+      }
+    }
+  },
+  "example-3": {
+    "symbol": {
+      "en": {
+        "status": "ok",
+        "formulaLatex": "n = \\frac{z_{\\alpha/2}^2 \\cdot p(1-p)}{E^2}",
+        "context": "Statistics — sample size determination for proportions",
+        "symbol": {
+          "latex": "z_{\\alpha/2}",
+          "name": "critical value / z-score",
+          "howToRead": "z sub alpha over two",
+          "meaning": "The critical value from the standard normal distribution corresponding to a confidence level of $1 - \\alpha$. It represents the number of standard deviations from the mean to capture the central area under the curve.",
+          "pitfall": "Do not confuse $\\alpha$ (the significance level, e.g., $0.05$ for $95\\%$ confidence) with $\\alpha/2$ (the area in one tail for a two-tailed confidence interval).",
+          "answer": "The symbol $z_{\\alpha/2}$ (or $z_{\\alpha/2}^2$ when squared) represents the critical $z$-value for a two-sided confidence interval at significance level $\\alpha$."
+        },
+        "source": "example",
+        "mode": "symbol"
+      },
+      "nb": {
+        "status": "ok",
+        "formulaLatex": "n = \\frac{z_{\\alpha/2}^2 \\cdot p(1-p)}{E^2}",
+        "context": "Statistikk — utvalgsstørrelse for proportioner",
+        "symbol": {
+          "latex": "z_{\\alpha/2}",
+          "name": "Kritisk verdi (z-verdi)",
+          "howToRead": "z alfa halve",
+          "meaning": "Den kritiske verdien fra standard normalfordeling som tilsvarer et gitt konfidensnivå (slik at arealet i hver hale er $\\alpha/2$).",
+          "pitfall": "Forveksles noen ganger med selve signifikansnivået $\\alpha$. Husk at $\\alpha/2$ refererer til at signifikansnivået deles på to sider (tohalet konfidensintervall).",
+          "answer": "$z_{\\alpha/2}$ er den kritiske $z$-verdien fra standardnormalfordelingen som gir det ønskede konfidensnivået (f.eks. ca. $1.96$ for et $95\\%$ konfidensintervall)."
+        },
+        "source": "example",
+        "mode": "symbol"
+      },
+      "es": {
+        "status": "ok",
+        "formulaLatex": "n = \\frac{z_{\\alpha/2}^2 \\cdot p(1-p)}{E^2}",
+        "context": "Estadística — Cálculo del tamaño muestral para estimar una proporción",
+        "symbol": {
+          "latex": "z_{\\alpha/2}",
+          "name": "Valor crítico de la distribución normal estándar",
+          "howToRead": "z de alfa medios",
+          "meaning": "Es el valor crítico obtenido de la distribución normal estándar $Z \\sim \\mathcal{N}(0,1)$ que deja un área de $\\alpha/2$ en la cola superior (o extremo), correspondiente a un nivel de confianza del $1 - \\alpha$. En la fórmula del tamaño muestral aparece elevado al cuadrado ($z_{\\alpha/2}^2$).",
+          "pitfall": "No debe confundirse con el nivel de significación $\\alpha$ ni con el nivel de confianza $1-\\alpha$. Es el cuantil z específico asociado a la mitad de $\\alpha$ debido a que el intervalo de confianza es bilateral.",
+          "answer": "El símbolo representa el valor crítico $z_{\\alpha/2}$ (que en la fórmula se eleva al cuadrado como $z_{\\alpha/2}^2$). Es una constante obtenida de la tabla de la distribución normal estándar que determina la amplitud del intervalo de confianza para el nivel de confianza seleccionado (por ejemplo, $1.96$ para un $95\\%$ de confianza)."
+        },
+        "source": "example",
+        "mode": "symbol"
+      }
+    },
+    "full": {
+      "en": {
+        "status": "ok",
+        "formulaLatex": "n = \\frac{z_{\\alpha/2}^2 \\cdot p(1-p)}{E^2}",
+        "context": "Statistics — Sample size determination for a proportion",
+        "summary": "This formula calculates the minimum sample size needed to estimate a population proportion within a specified margin of error and confidence level.",
+        "symbols": [
+          {
+            "latex": "n",
+            "name": "Sample size",
+            "howToRead": "n",
+            "meaning": "The required number of observations or sample elements."
+          },
+          {
+            "latex": "z_{\\alpha/2}",
+            "name": "Critical z-value",
+            "howToRead": "z sub alpha over two",
+            "meaning": "The standard normal distribution critical value corresponding to a specific confidence level (where $\\alpha$ is the significance level)."
+          },
+          {
+            "latex": "p",
+            "name": "Estimated proportion",
+            "howToRead": "p",
+            "meaning": "The estimated proportion of success in the population (often set to $0.5$ for the maximum required sample size if unknown)."
+          },
+          {
+            "latex": "E",
+            "name": "Margin of error",
+            "howToRead": "E",
+            "meaning": "The maximum acceptable error or tolerance between the sample estimate and the true population proportion."
+          }
+        ],
+        "otherFormulasDetected": false,
+        "mode": "full",
+        "source": "example"
+      },
+      "nb": {
+        "status": "ok",
+        "formulaLatex": "n = \\frac{z_{\\alpha/2}^2 \\cdot p(1-p)}{E^2}",
+        "context": "Statistikk — utvalgsstørrelse for proporsjon",
+        "summary": "Formelen beregner den nødvendige utvalgsstørrelsen ($n$) for å estimere en populasjonsproporsjon ($p$) med en bestemt feilmargin ($E$) og et valgt konfidensnivå.",
+        "symbols": [
+          {
+            "latex": "n",
+            "name": "Utvalgsstørrelse",
+            "howToRead": "n",
+            "meaning": "Antall observasjoner eller personer som må inkluderes i utvalget."
+          },
+          {
+            "latex": "z_{\\alpha/2}",
+            "name": "Kritisk verdi (z-verdi)",
+            "howToRead": "z alfa halve",
+            "meaning": "Kritisk verdi fra standard normalfordeling som tilsvarer det valgte konfidensnivået (f.eks. 1,96 for 95 % konfidensintervall)."
+          },
+          {
+            "latex": "p",
+            "name": "Forventet proporsjon",
+            "howToRead": "p",
+            "meaning": "Sannsynligheten eller andelen i populasjonen. Dersom den er ukjent, brukes ofte $p = 0{,}5$ for å være mest mulig konservativ."
+          },
+          {
+            "latex": "E",
+            "name": "Feilmargin",
+            "howToRead": "E",
+            "meaning": "Maksimal akseptabel feilmargin (eller feilgrense) for estimatet."
+          }
+        ],
+        "otherFormulasDetected": false,
+        "mode": "full",
+        "source": "example"
+      },
+      "es": {
+        "status": "ok",
+        "formulaLatex": "n = \\frac{z_{\\alpha/2}^2 \\cdot p(1-p)}{E^2}",
+        "context": "Estadística — Tamaño de muestra para estimar una proporción",
+        "summary": "Esta fórmula calcula el tamaño mínimo de muestra $n$ necesario para estimar la proporción de una población con un nivel de confianza determinado y un margen de error máximo deseado.",
+        "symbols": [
+          {
+            "latex": "n",
+            "name": "Tamaño de la muestra",
+            "howToRead": "n",
+            "meaning": "Número total de observaciones o individuos necesarios en la muestra.",
+            "pitfall": "Suele redondearse siempre al entero superior siguiente para garantizar la precisión deseada."
+          },
+          {
+            "latex": "z_{\\alpha/2}",
+            "name": "Puntuación Z (Valor crítico)",
+            "howToRead": "z de alfa medios",
+            "meaning": "Valor de la distribución normal estándar asociado al nivel de confianza deseado (por ejemplo, 1.96 para un 95% de confianza).",
+            "pitfall": "A veces se escribe simplemente como $z$ o $z_{\\alpha}$, pero representa el valor crítico correspondiente al área en las colas de la distribución."
+          },
+          {
+            "latex": "p",
+            "name": "Proporción estimada",
+            "howToRead": "p",
+            "meaning": "Proporción esperada del atributo en la población (un valor entre 0 y 1). Si no se conoce previamente, se suele asumir $p = 0.5$ para obtener el tamaño de muestra más conservador (máximo)."
+          },
+          {
+            "latex": "1-p",
+            "name": "Proporción complementaria",
+            "howToRead": "uno menos p",
+            "meaning": "Probabilidad de no presentar el atributo de interés (a menudo denotada también como $q$)."
+          },
+          {
+            "latex": "E",
+            "name": "Margen de error",
+            "howToRead": "E",
+            "meaning": "Error máximo admisible en la estimación de la proporción (expresado en forma decimal, por ejemplo, 0.05 para un 5%).",
+            "pitfall": "Debe expresarse en la misma escala (decimal) que $p$ y no en porcentaje (por ejemplo, usar $0.05$ en lugar de $5$)."
+          }
+        ],
+        "otherFormulasDetected": false,
+        "mode": "full",
+        "source": "example"
+      }
+    }
+  }
+}

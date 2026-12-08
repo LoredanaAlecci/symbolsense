@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appReducer, initialAppState, type AppState, type MarkingDraft } from "./app-state";
+import { EXAMPLES } from "./examples";
 
 const photo = { width: 10, height: 10 } as HTMLCanvasElement;
 
@@ -14,7 +15,7 @@ describe("appReducer", () => {
 
   it("moves to marking once the photo is ready", () => {
     const state = appReducer({ screen: "loading" }, { type: "photo-loaded", photo });
-    expect(state).toEqual({ screen: "marking", photo, draft: null });
+    expect(state).toEqual({ screen: "marking", photo, example: null, draft: null });
   });
 
   it("ignores a photo that arrives after the user left the loading screen", () => {
@@ -30,7 +31,7 @@ describe("appReducer", () => {
   });
 
   it("goes back home without an error on retake", () => {
-    expect(appReducer({ screen: "marking", photo, draft: null }, { type: "retake" })).toEqual(initialAppState);
+    expect(appReducer({ screen: "marking", photo, example: null, draft: null }, { type: "retake" })).toEqual(initialAppState);
   });
 
   it("clears an old error when a new photo is chosen", () => {
@@ -43,13 +44,14 @@ describe("explaining", () => {
   const request = { image: "data:image/jpeg;base64,AAAA", mode: "symbol", language: "en", question: "meaning" } as const;
   const draft: MarkingDraft = { strokes: [{ points: [{ x: 1, y: 2 }], width: 3 }], question: "why", note: "mean?" };
   const response = { status: "unclear_mark", message: "Circle it a bit wider." } as const;
-  const marking: AppState = { screen: "marking", photo, draft: null };
-  const explaining: AppState = { screen: "explaining", photo, draft, request };
+  const preview = "data:image/jpeg;base64,BBBB";
+  const marking: AppState = { screen: "marking", photo, example: null, draft: null };
+  const explaining: AppState = { screen: "explaining", photo, example: null, draft, request, preview };
   const result: AppState = { ...explaining, screen: "result", response };
   const failed: AppState = { ...explaining, screen: "failed", message: "Offline." };
 
   it("sends the request and remembers the marks", () => {
-    expect(appReducer(marking, { type: "explain", request, draft })).toEqual(explaining);
+    expect(appReducer(marking, { type: "explain", request, draft, preview })).toEqual(explaining);
   });
 
   it("shows the answer", () => {
@@ -79,7 +81,7 @@ describe("explaining", () => {
     ["an answer", result],
     ["a failure", failed],
   ])("goes back to adjust the marks after %s, keeping them", (_label, state) => {
-    expect(appReducer(state, { type: "adjust-marks" })).toEqual({ screen: "marking", photo, draft });
+    expect(appReducer(state, { type: "adjust-marks" })).toEqual({ screen: "marking", photo, example: null, draft });
   });
 
   it("starts with clean marks to circle another symbol", () => {
@@ -87,9 +89,33 @@ describe("explaining", () => {
   });
 
   it("ignores actions outside their screens", () => {
-    expect(appReducer(initialAppState, { type: "explain", request, draft })).toBe(initialAppState);
+    expect(appReducer(initialAppState, { type: "explain", request, draft, preview })).toBe(initialAppState);
     expect(appReducer(marking, { type: "ask-again", request })).toBe(marking);
     expect(appReducer(explaining, { type: "adjust-marks" })).toBe(explaining);
     expect(appReducer(failed, { type: "circle-another" })).toBe(failed);
+  });
+});
+
+describe("examples", () => {
+  const request = { exampleId: "example-2", mode: "symbol", language: "en" } as const;
+  const response = { status: "no_formula", message: "?" } as const;
+
+  it("opens an example with its own mark drawn", () => {
+    const state = appReducer({ screen: "loading" }, { type: "photo-loaded", photo, example: "example-2" });
+    expect(state).toEqual({
+      screen: "marking",
+      photo,
+      example: "example-2",
+      draft: { strokes: [EXAMPLES["example-2"].mark], question: "meaning", note: "" },
+    });
+  });
+
+  it("remembers the example through the answer and back", () => {
+    const marking = appReducer({ screen: "loading" }, { type: "photo-loaded", photo, example: "example-2" });
+    if (marking.screen !== "marking" || !marking.draft) throw new Error("expected marking");
+    const explaining = appReducer(marking, { type: "explain", request, draft: marking.draft, preview: "p" });
+    const result = appReducer(explaining, { type: "explained", request, response });
+    expect(appReducer(result, { type: "circle-another" })).toEqual({ screen: "marking", photo, example: "example-2", draft: null });
+    expect(appReducer(result, { type: "adjust-marks" })).toMatchObject({ screen: "marking", example: "example-2" });
   });
 });

@@ -8,6 +8,7 @@ import { SentPhoto } from "./SentPhoto";
 interface ResultScreenProps {
   photo: HTMLCanvasElement;
   request: ExplainRequest;
+  preview: string;
   response: ExplainResponse;
   onAskAgain: (request: ExplainRequest) => void;
   onAdjustMarks: () => void;
@@ -17,13 +18,14 @@ interface ResultScreenProps {
 
 /** The AI's answer (SPEC 4.3), or why it could not give one (SPEC 4.4). */
 export function ResultScreen(props: ResultScreenProps) {
-  const { photo, request, response, onAskAgain, onAdjustMarks, onCircleAnother, onNewPhoto } = props;
+  const { photo, request, preview, response, onAskAgain, onAdjustMarks, onCircleAnother, onNewPhoto } = props;
 
   if (response.status !== "ok") {
     return (
       <NotExplainedScreen
         photo={photo}
         request={request}
+        preview={preview}
         status={response.status}
         message={response.message}
         onAdjustMarks={onAdjustMarks}
@@ -47,7 +49,7 @@ export function ResultScreen(props: ResultScreenProps) {
         </>
       }
     >
-      <SentPhoto photo={photo} request={request} />
+      <SentPhoto photo={photo} request={request} preview={preview} />
       <ExplanationView
         answer={response}
         questionLabel={answerLabel(request)}

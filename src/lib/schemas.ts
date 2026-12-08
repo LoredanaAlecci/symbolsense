@@ -28,7 +28,7 @@ const imageSchema = z
   );
 
 export const languageSchema = z.enum(["en", "nb", "es"]);
-const modeSchema = z.enum(["symbol", "full"]);
+export const modeSchema = z.enum(["symbol", "full"]);
 export const questionSchema = z.enum(["meaning", "reading", "why"]);
 
 const preferences = { language: languageSchema };
@@ -53,10 +53,12 @@ const fullPhotoRequestSchema = z.object({
   image: imageSchema,
 });
 
+export const exampleIdSchema = z.enum(["example-1", "example-2", "example-3"]);
+
 const exampleRequestSchema = z.object({
   ...preferences,
   mode: modeSchema,
-  exampleId: z.enum(["example-1", "example-2", "example-3"]),
+  exampleId: exampleIdSchema,
 });
 
 export const explainRequestSchema = z.union([
@@ -68,6 +70,7 @@ export const explainRequestSchema = z.union([
 export type ExplainRequest = z.infer<typeof explainRequestSchema>;
 export type PhotoRequest = Exclude<ExplainRequest, { exampleId: string }>;
 export type Language = z.infer<typeof languageSchema>;
+export type ExampleId = z.infer<typeof exampleIdSchema>;
 
 const symbolExplanationSchema = z.object({
   latex: z.string().min(1),

@@ -4,16 +4,17 @@ import { SentPhoto } from "./SentPhoto";
 interface ExplainingScreenProps {
   photo: HTMLCanvasElement;
   request: ExplainRequest;
+  preview: string;
 }
 
 /** While the AI reads the photo: a skeleton of the answer to come (SPEC 4.4). */
-export function ExplainingScreen({ photo, request }: ExplainingScreenProps) {
+export function ExplainingScreen({ photo, request, preview }: ExplainingScreenProps) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),1rem)]">
       <h1 role="status" className="text-lg font-semibold">
         Reading your notes…
       </h1>
-      <SentPhoto photo={photo} request={request} />
+      <SentPhoto photo={photo} request={request} preview={preview} />
       <div aria-hidden="true" className="flex animate-pulse flex-col gap-3">
         <div className="mx-auto h-10 w-3/4 rounded-lg bg-surface" />
         <div className="flex flex-col gap-3 rounded-2xl border border-border p-4">
