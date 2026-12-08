@@ -333,7 +333,7 @@ la cuota**:
 - [ ] Se ve y funciona bien en móvil y escritorio, en modo claro y oscuro.
 - [x] La clave no aparece en el código, en el repositorio ni en el navegador, y las imágenes no
       se guardan.
-- [ ] README en inglés con capturas (o un GIF del flujo), cómo arrancarla y las decisiones
+- [x] README en inglés con capturas (o un GIF del flujo), cómo arrancarla y las decisiones
       técnicas.
 - [x] Publicada en Render con un enlace público.
 

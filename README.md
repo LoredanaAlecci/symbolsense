@@ -13,6 +13,10 @@ symbol of the formula at once.
 
 The whole app, explanations included, works in English, Norwegian Bokmål or Spanish.
 
+| Choose a photo | Circle a symbol | Get it explained |
+| --- | --- | --- |
+| ![Home screen with the Add a photo button and three example photos](docs/screenshots/home.png) | ![Marking screen: the population variance formula with μ circled in red, and the quick questions](docs/screenshots/marking.png) | ![Explanation of μ: how to read it, what it means here and the answer to the question](docs/screenshots/result.png) |
+
 ## How it works
 
 1. **Prepare the photo in the browser.** The image is drawn onto a `<canvas>`, which applies the
