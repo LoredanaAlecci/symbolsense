@@ -2,6 +2,9 @@
 
 Snap a formula. Circle a symbol. Get it.
 
+**Live demo: https://symbolsense.onrender.com** (free hosting: the first visit after a quiet
+spell can take about a minute to wake the server up).
+
 A mobile-first web app that explains mathematical notation from a photo of your notes. You never
 type a formula: take a photo (or pick one from your gallery), circle the symbol you don't
 understand with your finger, and get a short explanation of **that symbol, in the context of that

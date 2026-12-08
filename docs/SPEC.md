@@ -325,17 +325,17 @@ la cuota**:
 - [ ] Rodear un símbolo devuelve una explicación breve y correcta de ese símbolo concreto.
 - [ ] "Explain everything" funciona con y sin trazo.
 - [ ] Las preguntas rápidas y la nota opcional cambian la respuesta.
-- [ ] Los tres ejemplos funcionan al instante, sin gastar cuota.
-- [ ] Funciona en los tres idiomas.
+- [x] Los tres ejemplos funcionan al instante, sin gastar cuota.
+- [x] Funciona en los tres idiomas.
 - [ ] Los errores (sin fórmula, círculo poco claro, límite alcanzado, sin conexión) se muestran
       bien.
 - [ ] Las fotos no salen giradas y las imágenes grandes se reducen antes de enviarse.
 - [ ] Se ve y funciona bien en móvil y escritorio, en modo claro y oscuro.
-- [ ] La clave no aparece en el código, en el repositorio ni en el navegador, y las imágenes no
+- [x] La clave no aparece en el código, en el repositorio ni en el navegador, y las imágenes no
       se guardan.
 - [ ] README en inglés con capturas (o un GIF del flujo), cómo arrancarla y las decisiones
       técnicas.
-- [ ] Publicada en Render con un enlace público.
+- [x] Publicada en Render con un enlace público.
 
 ## 8. Ideas para hablar en la entrevista
 
