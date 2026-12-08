@@ -79,6 +79,13 @@ function describeIssues(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey
   });
 }
 
+// Gemini sometimes leaves out "status" on an otherwise complete answer; only a
+// "no_formula" or "unclear_mark" answer carries a "message".
+function withStatus(json: unknown): unknown {
+  if (typeof json !== "object" || json === null || Array.isArray(json)) return json;
+  return "status" in json || "message" in json ? json : { ...json, status: "ok" };
+}
+
 function parseOutput<T>(schema: z.ZodType<T>, text: string | undefined): ParsedOutput<T> {
   if (!text) return { ok: false, problem: "empty response" };
   let json: unknown;
@@ -87,7 +94,7 @@ function parseOutput<T>(schema: z.ZodType<T>, text: string | undefined): ParsedO
   } catch {
     return { ok: false, problem: "not JSON" };
   }
-  const result = schema.safeParse(json);
+  const result = schema.safeParse(withStatus(json));
   return result.success
     ? { ok: true, data: result.data }
     : { ok: false, problem: describeIssues(result.error.issues).join(", ") };

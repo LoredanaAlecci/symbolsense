@@ -53,6 +53,19 @@ describe("explainPhoto", () => {
     await expect(explainPhoto(symbolRequest, answers(JSON.stringify(notExplained)))).resolves.toEqual(notExplained);
   });
 
+  it("accepts a complete answer that leaves out the status", async () => {
+    const withoutStatus: Partial<typeof fullAnswer> = { ...fullAnswer };
+    delete withoutStatus.status;
+    const generate = answers(JSON.stringify(withoutStatus));
+    await expect(explainPhoto(fullRequest, generate)).resolves.toEqual({ ...fullAnswer, mode: "full", source: "ai" });
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it("still rejects an answer without a status that is not complete", async () => {
+    const generate = answers(JSON.stringify({ message: "?" }), JSON.stringify({ summary: "?" }));
+    await expect(explainPhoto(fullRequest, generate)).rejects.toBeInstanceOf(AiBadResponseError);
+  });
+
   it("retries once when the answer does not match the schema", async () => {
     const generate = answers("not json", JSON.stringify(symbolAnswer));
     await expect(explainPhoto(symbolRequest, generate)).resolves.toMatchObject({ status: "ok" });
