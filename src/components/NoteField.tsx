@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { NOTE_MAX_LENGTH } from "@/lib/schemas";
+import { useMessages } from "./use-messages";
 
 interface NoteFieldProps {
   value: string;
@@ -23,6 +24,7 @@ function focusAndReveal(field: HTMLTextAreaElement | null) {
 export function NoteField({ value, onChange }: NoteFieldProps) {
   const [state, setState] = useState<"folded" | "shown" | "opened">(value ? "shown" : "folded");
   const id = useId();
+  const t = useMessages().marking;
 
   if (state === "folded") {
     return (
@@ -32,7 +34,7 @@ export function NoteField({ value, onChange }: NoteFieldProps) {
         onClick={() => setState("opened")}
         className="focus-ring w-fit cursor-pointer rounded-full px-1 text-sm font-medium text-muted underline underline-offset-4"
       >
-        Add a note
+        {t.addNote}
       </button>
     );
   }
@@ -40,7 +42,7 @@ export function NoteField({ value, onChange }: NoteFieldProps) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium">
-        Your note
+        {t.yourNote}
       </label>
       <textarea
         id={id}
@@ -49,7 +51,7 @@ export function NoteField({ value, onChange }: NoteFieldProps) {
         maxLength={NOTE_MAX_LENGTH}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="For example: is this the same as the mean?"
+        placeholder={t.notePlaceholder}
         aria-describedby={`${id}-count`}
         className="focus-ring scroll-mb-36 resize-none rounded-xl border border-border bg-background px-3 py-2 text-base"
       />

@@ -1,6 +1,8 @@
 /** The single page's screens and how the user moves between them. */
 import { exampleDraft } from "./examples";
 import type { Question } from "./explain";
+import type { ExplainFailure } from "./explain-client";
+import type { PhotoFailure } from "./image/photo-error";
 import type { ExampleId, ExplainRequest, ExplainResponse } from "./schemas";
 import type { Stroke } from "./strokes";
 
@@ -26,22 +28,22 @@ interface Asked extends Photo {
 }
 
 export type AppState =
-  | { screen: "home"; error: string | null }
+  | { screen: "home"; error: PhotoFailure | null }
   | { screen: "loading" }
   | ({ screen: "marking"; draft: MarkingDraft | null } & Photo)
   | ({ screen: "explaining" } & Asked)
   | ({ screen: "result"; response: ExplainResponse } & Asked)
-  | ({ screen: "failed"; message: string } & Asked);
+  | ({ screen: "failed"; failure: ExplainFailure } & Asked);
 
 type AppAction =
   | { type: "photo-chosen" }
   | { type: "photo-loaded"; photo: HTMLCanvasElement; example?: ExampleId }
-  | { type: "photo-failed"; message: string }
+  | { type: "photo-failed"; failure: PhotoFailure }
   | { type: "retake" }
   | { type: "explain"; request: ExplainRequest; draft: MarkingDraft; preview: string }
   | { type: "ask-again"; request: ExplainRequest }
   | { type: "explained"; request: ExplainRequest; response: ExplainResponse }
-  | { type: "explain-failed"; request: ExplainRequest; message: string }
+  | { type: "explain-failed"; request: ExplainRequest; failure: ExplainFailure }
   | { type: "adjust-marks" }
   | { type: "circle-another" };
 
@@ -57,7 +59,7 @@ function asked({ photo, example, draft, request, preview }: Asked): Asked {
 function finishExplaining(state: Explaining, action: Extract<AppAction, { type: "explained" | "explain-failed" }>): AppState {
   return action.type === "explained"
     ? { screen: "result", ...asked(state), response: action.response }
-    : { screen: "failed", ...asked(state), message: action.message };
+    : { screen: "failed", ...asked(state), failure: action.failure };
 }
 
 function leaveAnswer(state: Answered, action: Extract<AppAction, { type: "ask-again" | "adjust-marks" | "circle-another" }>): AppState {
@@ -86,7 +88,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return state.screen === "loading" ? { screen: "marking", photo: action.photo, example, draft } : state;
     }
     case "photo-failed":
-      return { screen: "home", error: action.message };
+      return { screen: "home", error: action.failure };
     case "retake":
       return initialAppState;
     case "explain": {

@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { answerLabel, buildExplainRequest, explainAction, wholeFormulaRequest } from "./explain";
+import { answerLabel, buildExplainRequest, explainMode, wholeFormulaRequest } from "./explain";
+import { MESSAGES } from "./messages";
 
 const image = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
 const settings = { language: "es" } as const;
 
-describe("explainAction", () => {
+describe("explainMode", () => {
   it("explains the circled symbol when there is a mark", () => {
-    expect(explainAction(1)).toEqual({ mode: "symbol", label: "Explain this symbol" });
-    expect(explainAction(3).mode).toBe("symbol");
+    expect(explainMode(1)).toBe("symbol");
+    expect(explainMode(3)).toBe("symbol");
   });
 
   it("explains everything when nothing is circled", () => {
-    expect(explainAction(0)).toEqual({ mode: "full", label: "Explain everything" });
+    expect(explainMode(0)).toBe("full");
   });
 });
 
@@ -61,10 +62,12 @@ describe("answerLabel", () => {
   const symbol = { mode: "symbol", image: "data:image/jpeg;base64,AAAA", language: "en", question: "reading" } as const;
 
   it("quotes the note when there is one", () => {
-    expect(answerLabel({ ...symbol, note: "is this the mean?" })).toBe("“is this the mean?”");
+    expect(answerLabel({ ...symbol, note: "is this the mean?" }, MESSAGES.en)).toBe("“is this the mean?”");
+    expect(answerLabel({ ...symbol, note: "er dette snittet?" }, MESSAGES.nb)).toBe("«er dette snittet?»");
   });
 
-  it("uses the quick question otherwise", () => {
-    expect(answerLabel(symbol)).toBe("How do I read it?");
+  it("uses the quick question otherwise, in the interface's language", () => {
+    expect(answerLabel(symbol, MESSAGES.en)).toBe("How do I read it?");
+    expect(answerLabel(symbol, MESSAGES.es)).toBe("¿Cómo se lee?");
   });
 });

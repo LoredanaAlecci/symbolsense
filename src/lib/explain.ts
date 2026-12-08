@@ -1,3 +1,4 @@
+import type { Messages } from "./messages";
 import { explainRequestSchema, questionSchema, type ExplainRequest } from "./schemas";
 import type { Settings } from "./settings";
 import type { z } from "zod";
@@ -5,17 +6,9 @@ import type { z } from "zod";
 export type Question = z.infer<typeof questionSchema>;
 export type ExplainMode = "symbol" | "full";
 
-export const QUESTION_LABELS: Record<Question, string> = {
-  meaning: "What does it mean?",
-  reading: "How do I read it?",
-  why: "Why is it here?",
-};
-
 /** What the main button does: explain the circled symbol, or the whole formula. */
-export function explainAction(markCount: number): { mode: ExplainMode; label: string } {
-  return markCount > 0
-    ? { mode: "symbol", label: "Explain this symbol" }
-    : { mode: "full", label: "Explain everything" };
+export function explainMode(markCount: number): ExplainMode {
+  return markCount > 0 ? "symbol" : "full";
 }
 
 interface ExplainInput {
@@ -40,7 +33,7 @@ export function wholeFormulaRequest(request: ExplainRequest): ExplainRequest {
 }
 
 /** The heading for the AI's answer to what the user asked: their note, or the quick question. */
-export function answerLabel(request: ExplainRequest): string {
-  if (!("question" in request)) return QUESTION_LABELS.meaning;
-  return request.note ? `“${request.note}”` : QUESTION_LABELS[request.question];
+export function answerLabel(request: ExplainRequest, messages: Pick<Messages, "questions" | "quote">): string {
+  if (!("question" in request)) return messages.questions.meaning;
+  return request.note ? messages.quote(request.note) : messages.questions[request.question];
 }

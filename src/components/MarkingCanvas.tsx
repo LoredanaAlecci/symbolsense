@@ -2,6 +2,7 @@
 
 import type { RefObject } from "react";
 import { ZoomControls } from "./ZoomControls";
+import { useMessages } from "./use-messages";
 
 interface MarkingCanvasProps {
   containerRef: RefObject<HTMLDivElement | null>;
@@ -12,6 +13,7 @@ interface MarkingCanvasProps {
 
 /** The photo, full width: circle a symbol with one finger, zoom with two. */
 export function MarkingCanvas({ containerRef, canvasRef, zoomBy, fit }: MarkingCanvasProps) {
+  const t = useMessages().marking;
   return (
     <div
       ref={containerRef}
@@ -20,7 +22,7 @@ export function MarkingCanvas({ containerRef, canvasRef, zoomBy, fit }: MarkingC
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="Your photo. Circle a symbol with one finger. Pinch with two fingers to zoom."
+        aria-label={t.canvas}
         className="absolute inset-0 h-full w-full cursor-crosshair"
       />
       <ZoomControls onZoom={zoomBy} onFit={fit} />

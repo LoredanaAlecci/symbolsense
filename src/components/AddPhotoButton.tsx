@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+import { useMessages } from "./use-messages";
 
 interface AddPhotoButtonProps {
   onFile: (file: File) => void;
@@ -9,6 +10,7 @@ interface AddPhotoButtonProps {
  * offers both the camera and the photo library.
  */
 export function AddPhotoButton({ onFile }: AddPhotoButtonProps) {
+  const t = useMessages().home;
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     // Reset so choosing the same file again still fires a change.
@@ -19,10 +21,10 @@ export function AddPhotoButton({ onFile }: AddPhotoButtonProps) {
   return (
     <div className="flex w-full flex-col gap-3">
       <label className="button-primary">
-        Add a photo
+        {t.addPhoto}
         <input type="file" accept="image/*" className="sr-only" onChange={handleChange} />
       </label>
-      <p className="hidden text-center text-sm text-muted pointer-fine:block">or drop it anywhere on this page</p>
+      <p className="hidden text-center text-sm text-muted pointer-fine:block">{t.dropAnywhere}</p>
     </div>
   );
 }

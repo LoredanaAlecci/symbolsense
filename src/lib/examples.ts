@@ -19,8 +19,6 @@ import type { Stroke } from "./strokes";
 import type { Point } from "./viewport";
 
 interface Example {
-  /** What the formula is, for the thumbnail's text alternative. */
-  title: string;
   /** Path under public/. */
   src: string;
   /** The fixed red mark, in pixels of the photo scaled to MAX_IMAGE_SIDE. */
@@ -41,11 +39,11 @@ export function ellipseStroke(center: Point, radiusX: number, radiusY: number, w
 
 export const EXAMPLES: Record<ExampleId, Example> = {
   // σ² = 1/N Σ (xᵢ − μ)²: the population mean μ.
-  "example-1": { title: "Population variance", src: "/examples/example-1.jpg", mark: ellipseStroke({ x: 990, y: 178 }, 68, 104) },
+  "example-1": { src: "/examples/example-1.jpg", mark: ellipseStroke({ x: 990, y: 178 }, 68, 104) },
   // U_g(r) = −G·Mm/r: the gravitational constant G.
-  "example-2": { title: "Gravitational potential energy", src: "/examples/example-2.jpg", mark: ellipseStroke({ x: 1037, y: 212 }, 66, 90) },
+  "example-2": { src: "/examples/example-2.jpg", mark: ellipseStroke({ x: 1037, y: 212 }, 66, 90) },
   // n = z²_{α/2} · p(1−p) / E²: the critical value z_{α/2}.
-  "example-3": { title: "Sample size for a proportion", src: "/examples/example-3.jpg", mark: ellipseStroke({ x: 527, y: 200 }, 184, 82) },
+  "example-3": { src: "/examples/example-3.jpg", mark: ellipseStroke({ x: 527, y: 200 }, 184, 82) },
 };
 
 /** How an example opens: its own mark drawn, the default question, no note. */

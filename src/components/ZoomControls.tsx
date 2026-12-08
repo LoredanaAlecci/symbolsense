@@ -1,3 +1,4 @@
+import { useMessages } from "./use-messages";
 const ZOOM_STEP = 1.5;
 
 interface ZoomControlsProps {
@@ -10,16 +11,17 @@ const buttonClass =
 
 /** Zoom buttons: the keyboard and mouse alternative to pinching. */
 export function ZoomControls({ onZoom, onFit }: ZoomControlsProps) {
+  const t = useMessages().marking;
   return (
-    <div role="group" aria-label="Zoom" className="absolute right-3 bottom-3 flex gap-2">
-      <button type="button" className={buttonClass} aria-label="Zoom out" onClick={() => onZoom(1 / ZOOM_STEP)}>
+    <div role="group" aria-label={t.zoom} className="absolute right-3 bottom-3 flex gap-2">
+      <button type="button" className={buttonClass} aria-label={t.zoomOut} onClick={() => onZoom(1 / ZOOM_STEP)}>
         −
       </button>
-      <button type="button" className={buttonClass} aria-label="Zoom in" onClick={() => onZoom(ZOOM_STEP)}>
+      <button type="button" className={buttonClass} aria-label={t.zoomIn} onClick={() => onZoom(ZOOM_STEP)}>
         +
       </button>
-      <button type="button" className={`${buttonClass} text-sm`} aria-label="Fit photo to screen" onClick={onFit}>
-        Fit
+      <button type="button" className={`${buttonClass} text-sm`} aria-label={t.fitLabel} onClick={onFit}>
+        {t.fit}
       </button>
     </div>
   );

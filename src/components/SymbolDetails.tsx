@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ExplainResponse } from "@/lib/schemas";
 import { RichText } from "./RichText";
 import { Tex } from "./Tex";
+import { useMessages } from "./use-messages";
 
 type FullAnswer = Extract<ExplainResponse, { mode: "full" }>;
 type SymbolExplanation = FullAnswer["symbols"][number];
@@ -27,6 +28,7 @@ export function DetailRow({ label, children }: { label: string; children: ReactN
 
 /** One symbol: how it looks, its name, how to read it and what it means here. */
 export function SymbolDetails({ symbol, as: Heading, size, children }: SymbolDetailsProps) {
+  const t = useMessages().result;
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-border p-4">
       <div className="flex items-center gap-3">
@@ -36,17 +38,17 @@ export function SymbolDetails({ symbol, as: Heading, size, children }: SymbolDet
         </Heading>
       </div>
       <dl className="flex flex-col gap-3">
-        <DetailRow label="How to read it">
+        <DetailRow label={t.howToRead}>
           <RichText text={symbol.howToRead} />
         </DetailRow>
-        <DetailRow label="What it means here">
+        <DetailRow label={t.meaningHere}>
           <RichText text={symbol.meaning} />
         </DetailRow>
         {children}
       </dl>
       {symbol.pitfall && (
         <p className="rounded-xl bg-surface px-3 py-2 text-sm">
-          <strong className="font-semibold">Watch out:</strong> <RichText text={symbol.pitfall} />
+          <strong className="font-semibold">{t.watchOut}</strong> <RichText text={symbol.pitfall} />
         </p>
       )}
     </section>

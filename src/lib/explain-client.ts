@@ -1,15 +1,15 @@
 import { z } from "zod";
-import { explainResponseSchema, type ExplainRequest, type ExplainResponse } from "./schemas";
+import { apiErrorCodeSchema, explainResponseSchema, type ApiErrorCode, type ExplainRequest, type ExplainResponse } from "./schemas";
 
-type ExplainOutcome = { ok: true; response: ExplainResponse } | { ok: false; message: string };
+/** Why a request failed: an API error code, no connection, or anything unexpected. */
+export type ExplainFailure = ApiErrorCode | "offline" | "generic";
 
-const OFFLINE_MESSAGE = "You seem to be offline. Check your connection and try again.";
-const GENERIC_MESSAGE = "Something went wrong. Please try again.";
+type ExplainOutcome = { ok: true; response: ExplainResponse } | { ok: false; failure: ExplainFailure };
 
-// The server's error body (SPEC 5.2): its message is already written for the user.
-const errorBodySchema = z.object({ error: z.string(), message: z.string().min(1) });
+// The server's error body (SPEC 5.2): only its code is used, so the message follows the user's language.
+const errorBodySchema = z.object({ error: apiErrorCodeSchema });
 
-/** Sends the request to POST /api/explain. Never throws: failures come back as a friendly message. */
+/** Sends the request to POST /api/explain. Never throws: failures come back as a code. */
 export async function requestExplanation(
   request: ExplainRequest,
   fetchFn: typeof fetch = fetch,
@@ -22,14 +22,14 @@ export async function requestExplanation(
       body: JSON.stringify(request),
     });
   } catch {
-    return { ok: false, message: OFFLINE_MESSAGE };
+    return { ok: false, failure: "offline" };
   }
 
   const body: unknown = await response.json().catch(() => null);
   if (response.ok) {
     const parsed = explainResponseSchema.safeParse(body);
-    return parsed.success ? { ok: true, response: parsed.data } : { ok: false, message: GENERIC_MESSAGE };
+    return parsed.success ? { ok: true, response: parsed.data } : { ok: false, failure: "generic" };
   }
   const error = errorBodySchema.safeParse(body);
-  return { ok: false, message: error.success ? error.data.message : GENERIC_MESSAGE };
+  return { ok: false, failure: error.success ? error.data.error : "generic" };
 }

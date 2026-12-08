@@ -21,25 +21,22 @@ describe("requestExplanation", () => {
     expect(await requestExplanation(request, replyWith(answer))).toEqual({ ok: true, response: answer });
   });
 
-  it("shows the server's friendly message on an API error", async () => {
+  it("returns the code of an API error, so the interface can say it in the user's language", async () => {
     const body = { error: "rate_limited", message: "Too many requests right now." };
-    expect(await requestExplanation(request, replyWith(body, 429))).toEqual({
-      ok: false,
-      message: "Too many requests right now.",
-    });
+    expect(await requestExplanation(request, replyWith(body, 429))).toEqual({ ok: false, failure: "rate_limited" });
   });
 
   it.each([
     ["an answer that does not match the schema", { status: "ok" }, 200],
     ["a body that is not JSON", "<html>Bad gateway</html>", 502],
-    ["an error without a message", { error: "server_error" }, 500],
-  ])("falls back to a generic message for %s", async (_label, body, status) => {
+    ["an unknown error code", { error: "teapot", message: "I'm a teapot." }, 418],
+  ])("falls back to a generic failure for %s", async (_label, body, status) => {
     const outcome = await requestExplanation(request, replyWith(body, status));
-    expect(outcome).toEqual({ ok: false, message: expect.stringMatching(/went wrong/) });
+    expect(outcome).toEqual({ ok: false, failure: "generic" });
   });
 
   it("says the user seems offline when the request cannot be sent", async () => {
     const fetchFn = vi.fn<typeof fetch>().mockRejectedValue(new TypeError("Failed to fetch"));
-    expect(await requestExplanation(request, fetchFn)).toEqual({ ok: false, message: expect.stringMatching(/offline/) });
+    expect(await requestExplanation(request, fetchFn)).toEqual({ ok: false, failure: "offline" });
   });
 });

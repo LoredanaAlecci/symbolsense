@@ -120,3 +120,15 @@ export const explainResponseSchema = z.discriminatedUnion("status", [
 
 export type ExplainResponse = z.infer<typeof explainResponseSchema>;
 
+/** The stable codes of the API's error bodies (SPEC 5.2): the interface shows its own text for each. */
+export const apiErrorCodeSchema = z.enum([
+  "invalid_request",
+  "image_too_large",
+  "rate_limited",
+  "bad_ai_response",
+  "ai_unavailable",
+  "server_error",
+]);
+
+export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;
+

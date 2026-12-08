@@ -1,5 +1,6 @@
-import { QUESTION_LABELS, type Question } from "@/lib/explain";
+import type { Question } from "@/lib/explain";
 import { questionSchema } from "@/lib/schemas";
+import { useMessages } from "./use-messages";
 
 interface QuickQuestionsProps {
   value: Question;
@@ -8,9 +9,10 @@ interface QuickQuestionsProps {
 
 /** One-tap questions about the circled symbol. */
 export function QuickQuestions({ value, onChange }: QuickQuestionsProps) {
+  const messages = useMessages();
   return (
     <fieldset className="min-w-0">
-      <legend className="sr-only">What do you want to know about the symbol?</legend>
+      <legend className="sr-only">{messages.marking.questionsLegend}</legend>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {questionSchema.options.map((question) => (
           <label
@@ -25,7 +27,7 @@ export function QuickQuestions({ value, onChange }: QuickQuestionsProps) {
               onChange={() => onChange(question)}
               className="sr-only"
             />
-            {QUESTION_LABELS[question]}
+            {messages.questions[question]}
           </label>
         ))}
       </div>

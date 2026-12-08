@@ -2,6 +2,7 @@ import type { ExplainRequest } from "@/lib/schemas";
 import { RichText } from "./RichText";
 import { Screen } from "./Screen";
 import { SentPhoto } from "./SentPhoto";
+import { useMessages } from "./use-messages";
 
 interface NotExplainedScreenProps {
   photo: HTMLCanvasElement;
@@ -16,20 +17,21 @@ interface NotExplainedScreenProps {
 /** The AI found no formula, or could not tell what was circled (SPEC 4.4). */
 export function NotExplainedScreen({ photo, request, preview, status, message, onAdjustMarks, onNewPhoto }: NotExplainedScreenProps) {
   const unclear = status === "unclear_mark";
+  const t = useMessages().result;
   // The likely fix comes first: circle again, or take a better photo.
   const actions = unclear
     ? [
-        { label: "Circle it again", onClick: onAdjustMarks },
-        { label: "New photo", onClick: onNewPhoto },
+        { label: t.circleAgain, onClick: onAdjustMarks },
+        { label: t.newPhoto, onClick: onNewPhoto },
       ]
     : [
-        { label: "New photo", onClick: onNewPhoto },
-        { label: "Back to the photo", onClick: onAdjustMarks },
+        { label: t.newPhoto, onClick: onNewPhoto },
+        { label: t.backToPhoto, onClick: onAdjustMarks },
       ];
 
   return (
     <Screen
-      title={unclear ? "Circle it again" : "No formula found"}
+      title={unclear ? t.circleAgain : t.noFormula}
       focusTitle
       actions={actions.map(({ label, onClick }, index) => (
         <button key={label} type="button" className={index === 0 ? "button-primary" : "button-secondary"} onClick={onClick}>
@@ -42,9 +44,7 @@ export function NotExplainedScreen({ photo, request, preview, status, message, o
         <RichText text={message} />
       </p>
       <p className="text-sm text-muted">
-        {unclear
-          ? "Draw the circle a little wider, around just one symbol."
-          : "Try getting closer and making sure the formula is in focus."}
+        {unclear ? t.circleAgainHint : t.noFormulaHint}
       </p>
     </Screen>
   );

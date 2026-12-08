@@ -1,4 +1,5 @@
-import { explainAction, type ExplainMode } from "@/lib/explain";
+import { explainMode, type ExplainMode } from "@/lib/explain";
+import { useMessages } from "./use-messages";
 
 interface ExplainActionsProps {
   markCount: number;
@@ -7,11 +8,12 @@ interface ExplainActionsProps {
 
 /** The main action, kept at the bottom of the screen within reach of the thumb. */
 export function ExplainActions({ markCount, onExplain }: ExplainActionsProps) {
-  const { mode, label } = explainAction(markCount);
+  const t = useMessages().marking;
+  const mode = explainMode(markCount);
   return (
     <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col items-center gap-2 bg-background px-4 pt-3 pb-[max(env(safe-area-inset-bottom),1rem)]">
       <button type="button" className="button-primary" onClick={() => onExplain(mode)}>
-        {label}
+        {mode === "symbol" ? t.explainSymbol : t.explainEverything}
       </button>
       {markCount > 0 && (
         <button
@@ -19,7 +21,7 @@ export function ExplainActions({ markCount, onExplain }: ExplainActionsProps) {
           onClick={() => onExplain("full")}
           className="focus-ring cursor-pointer rounded-full px-3 py-1 text-sm font-medium text-muted underline underline-offset-4"
         >
-          Explain the whole formula instead
+          {t.explainWholeInstead}
         </button>
       )}
     </div>

@@ -1,11 +1,6 @@
-/** The error bodies of POST /api/explain (SPEC 5.2): a stable code and a friendly message. */
-type ApiErrorCode =
-  | "invalid_request"
-  | "image_too_large"
-  | "rate_limited"
-  | "bad_ai_response"
-  | "ai_unavailable"
-  | "server_error";
+import type { ApiErrorCode } from "./schemas";
+
+/** The error bodies of POST /api/explain (SPEC 5.2): a stable code and a friendly English message. */
 
 const API_ERRORS: Record<ApiErrorCode, { status: number; message: string }> = {
   invalid_request: { status: 400, message: "Something went wrong with that photo. Please try again." },

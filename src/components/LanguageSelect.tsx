@@ -3,14 +3,16 @@
 import { languageSchema } from "@/lib/schemas";
 import { LANGUAGE_LABELS } from "@/lib/settings";
 import { useSettings } from "./use-settings";
+import { useMessages } from "./use-messages";
 
-/** A discreet choice of the language the explanations are written in. */
+/** A discreet choice of language, for the interface and the explanations alike. */
 export function LanguageSelect() {
   const { settings, updateSettings } = useSettings();
+  const t = useMessages().home;
 
   return (
     <label className="flex items-center gap-2 text-sm text-muted">
-      Explanations in
+      {t.language}
       <select
         value={settings.language}
         onChange={(event) => updateSettings({ language: languageSchema.parse(event.target.value) })}

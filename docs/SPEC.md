@@ -45,8 +45,12 @@ Es una sola página que cambia de estado. No hay navegación entre páginas.
   la galería, así que un segundo botón de cámara sería redundante). En el ordenador abre el
   selector de archivos y también se puede arrastrar una imagen.
 - **"Try an example"**: 3 fotos de ejemplo (ver 5.4) para probar sin cámara.
-- Un selector discreto del idioma de la explicación ("Explanations in English / Norsk bokmål /
-  Español"), que se recuerda en `localStorage`. No hay selector de nivel: el usuario es siempre
+- Un selector discreto del idioma ("Language: English / Norsk bokmål / Español"), que se
+  recuerda en `localStorage`. Cambia **toda la interfaz** al momento (y el atributo `lang` de la
+  página) y también el idioma en que responde la IA. Los textos están en
+  `src/lib/messages/` (un archivo por idioma, con el mismo tipo, así que a ninguno le puede faltar
+  un texto); traducir la interfaz no gasta cuota de Gemini. Los textos de esta especificación
+  son los de la versión en inglés. No hay selector de nivel: el usuario es siempre
   universitario, y un selector "Beginner / Intermediate" se confundía con el nivel de idioma.
 - Una línea pequeña de privacidad: "Photos are sent to Google Gemini to answer you. We never
   store them." (Honesta con el plan gratuito de Gemini; ver 5.3.)
@@ -196,8 +200,8 @@ alcanzado), 502 (la IA respondió algo no válido), 503 (la IA está saturada o 
 tiempo) y 500 (genérico). Al usuario nunca se le
 muestran errores técnicos crudos.
 
-Cuerpo de los errores (JSON), con un código estable para el cliente y un mensaje amable en
-inglés que se puede mostrar tal cual:
+Cuerpo de los errores (JSON), con un código estable y un mensaje amable en inglés. La interfaz
+usa solo el código y muestra su propio texto en el idioma elegido:
 
 ```json
 { "error": "invalid_request" | "image_too_large" | "rate_limited" | "bad_ai_response" | "ai_unavailable" | "server_error",

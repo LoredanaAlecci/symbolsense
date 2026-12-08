@@ -1,5 +1,6 @@
 import type { ExplainRequest } from "@/lib/schemas";
 import { SentPhoto } from "./SentPhoto";
+import { useMessages } from "./use-messages";
 
 interface ExplainingScreenProps {
   photo: HTMLCanvasElement;
@@ -9,10 +10,11 @@ interface ExplainingScreenProps {
 
 /** While the AI reads the photo: a skeleton of the answer to come (SPEC 4.4). */
 export function ExplainingScreen({ photo, request, preview }: ExplainingScreenProps) {
+  const t = useMessages().result;
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pt-[max(env(safe-area-inset-top),1rem)]">
       <h1 role="status" className="text-lg font-semibold">
-        Reading your notes…
+        {t.reading}
       </h1>
       <SentPhoto photo={photo} request={request} preview={preview} />
       <div aria-hidden="true" className="flex animate-pulse flex-col gap-3">

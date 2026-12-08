@@ -4,6 +4,7 @@ import { ExplanationView } from "./ExplanationView";
 import { NotExplainedScreen } from "./NotExplainedScreen";
 import { Screen } from "./Screen";
 import { SentPhoto } from "./SentPhoto";
+import { useMessages } from "./use-messages";
 
 interface ResultScreenProps {
   photo: HTMLCanvasElement;
@@ -19,6 +20,7 @@ interface ResultScreenProps {
 /** The AI's answer (SPEC 4.3), or why it could not give one (SPEC 4.4). */
 export function ResultScreen(props: ResultScreenProps) {
   const { photo, request, preview, response, onAskAgain, onAdjustMarks, onCircleAnother, onNewPhoto } = props;
+  const messages = useMessages();
 
   if (response.status !== "ok") {
     return (
@@ -41,10 +43,10 @@ export function ResultScreen(props: ResultScreenProps) {
       actions={
         <>
           <button type="button" className="button-primary" onClick={onCircleAnother}>
-            Circle another symbol
+            {messages.result.circleAnother}
           </button>
           <button type="button" className="button-secondary" onClick={onNewPhoto}>
-            New photo
+            {messages.result.newPhoto}
           </button>
         </>
       }
@@ -52,7 +54,7 @@ export function ResultScreen(props: ResultScreenProps) {
       <SentPhoto photo={photo} request={request} preview={preview} />
       <ExplanationView
         answer={response}
-        questionLabel={answerLabel(request)}
+        questionLabel={answerLabel(request, messages)}
         onWholeFormula={() => onAskAgain(wholeFormulaRequest(request))}
       />
     </Screen>

@@ -1,31 +1,38 @@
 "use client";
 
-import { useReducer } from "react";
+import { useEffect, useReducer } from "react";
 import { appReducer, initialAppState, type MarkingDraft } from "@/lib/app-state";
 import { EXAMPLES } from "@/lib/examples";
 import { requestExplanation } from "@/lib/explain-client";
 import { loadPhoto } from "@/lib/image/load-photo";
+import { photoFailure } from "@/lib/image/photo-error";
 import type { ExampleId, ExplainRequest } from "@/lib/schemas";
 import { ExplainingScreen } from "./ExplainingScreen";
 import { FailedScreen } from "./FailedScreen";
 import { HomeScreen } from "./HomeScreen";
 import { LoadingScreen } from "./LoadingScreen";
 import { MarkingScreen } from "./MarkingScreen";
-import { photoErrorMessage } from "./photo-error-message";
 import { ResultScreen } from "./ResultScreen";
+import { useSettings } from "./use-settings";
 
 /** The single page: home → loading → marking → explaining → result (or failed). */
 // One branch per screen; the transitions themselves are tested in appReducer.
 // fallow-ignore-next-line complexity
 export function SymbolSenseApp() {
   const [state, dispatch] = useReducer(appReducer, initialAppState);
+  const { language } = useSettings().settings;
+
+  // The page's language follows the user's choice, for screen readers and hyphenation.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   async function openPhoto(read: () => Promise<Blob>, example?: ExampleId) {
     dispatch({ type: "photo-chosen" });
     try {
       dispatch({ type: "photo-loaded", photo: await loadPhoto(await read()), example });
     } catch (error) {
-      dispatch({ type: "photo-failed", message: photoErrorMessage(error) });
+      dispatch({ type: "photo-failed", failure: photoFailure(error) });
     }
   }
 
@@ -45,7 +52,7 @@ export function SymbolSenseApp() {
     dispatch(
       outcome.ok
         ? { type: "explained", request, response: outcome.response }
-        : { type: "explain-failed", request, message: outcome.message },
+        : { type: "explain-failed", request, failure: outcome.failure },
     );
   }
 
@@ -98,7 +105,7 @@ export function SymbolSenseApp() {
           photo={state.photo}
           request={state.request}
           preview={state.preview}
-          message={state.message}
+          failure={state.failure}
           onRetry={() => askAgain(state.request)}
           onAdjustMarks={adjustMarks}
         />

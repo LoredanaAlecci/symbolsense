@@ -23,10 +23,10 @@ describe("appReducer", () => {
     expect(appReducer(home, { type: "photo-loaded", photo })).toBe(home);
   });
 
-  it("goes back home with a message when the photo cannot be used", () => {
-    expect(appReducer({ screen: "loading" }, { type: "photo-failed", message: "Oops." })).toEqual({
+  it("goes back home with the reason when the photo cannot be used", () => {
+    expect(appReducer({ screen: "loading" }, { type: "photo-failed", failure: "unsupported" })).toEqual({
       screen: "home",
-      error: "Oops.",
+      error: "unsupported",
     });
   });
 
@@ -35,7 +35,7 @@ describe("appReducer", () => {
   });
 
   it("clears an old error when a new photo is chosen", () => {
-    const state = appReducer({ screen: "home", error: "Oops." }, { type: "photo-chosen" });
+    const state = appReducer({ screen: "home", error: "too_large" }, { type: "photo-chosen" });
     expect(state).toEqual({ screen: "loading" });
   });
 });
@@ -48,7 +48,7 @@ describe("explaining", () => {
   const marking: AppState = { screen: "marking", photo, example: null, draft: null };
   const explaining: AppState = { screen: "explaining", photo, example: null, draft, request, preview };
   const result: AppState = { ...explaining, screen: "result", response };
-  const failed: AppState = { ...explaining, screen: "failed", message: "Offline." };
+  const failed: AppState = { ...explaining, screen: "failed", failure: "offline" };
 
   it("sends the request and remembers the marks", () => {
     expect(appReducer(marking, { type: "explain", request, draft, preview })).toEqual(explaining);
@@ -58,15 +58,15 @@ describe("explaining", () => {
     expect(appReducer(explaining, { type: "explained", request, response })).toEqual(result);
   });
 
-  it("shows a failure with its message", () => {
-    expect(appReducer(explaining, { type: "explain-failed", request, message: "Offline." })).toEqual(failed);
+  it("shows a failure with its reason", () => {
+    expect(appReducer(explaining, { type: "explain-failed", request, failure: "offline" })).toEqual(failed);
   });
 
   it("ignores answers for a request the user has left behind", () => {
     const otherRequest = { ...request };
     expect(appReducer(explaining, { type: "explained", request: otherRequest, response })).toBe(explaining);
     expect(appReducer(marking, { type: "explained", request, response })).toBe(marking);
-    expect(appReducer(marking, { type: "explain-failed", request, message: "Offline." })).toBe(marking);
+    expect(appReducer(marking, { type: "explain-failed", request, failure: "offline" })).toBe(marking);
   });
 
   it.each([

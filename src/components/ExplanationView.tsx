@@ -2,6 +2,7 @@ import type { ExplainResponse } from "@/lib/schemas";
 import { RichText } from "./RichText";
 import { DetailRow, SymbolDetails } from "./SymbolDetails";
 import { Tex } from "./Tex";
+import { useMessages } from "./use-messages";
 
 type Answer = Extract<ExplainResponse, { status: "ok" }>;
 
@@ -14,6 +15,7 @@ interface ExplanationViewProps {
 
 /** The recognised formula, then one symbol (symbol mode) or all of them (full mode). */
 export function ExplanationView({ answer, questionLabel, onWholeFormula }: ExplanationViewProps) {
+  const t = useMessages().result;
   return (
     <>
       <Tex latex={answer.formulaLatex} display className="rounded-2xl bg-surface px-3 text-lg" />
@@ -32,7 +34,7 @@ export function ExplanationView({ answer, questionLabel, onWholeFormula }: Expla
             onClick={onWholeFormula}
             className="focus-ring mx-auto cursor-pointer rounded-full px-3 py-1 text-sm font-medium text-muted underline underline-offset-4"
           >
-            Explain the whole formula
+            {t.explainWhole}
           </button>
         </>
       ) : (
@@ -42,10 +44,10 @@ export function ExplanationView({ answer, questionLabel, onWholeFormula }: Expla
           </p>
           {answer.otherFormulasDetected && (
             <p role="note" className="rounded-xl bg-surface px-3 py-2 text-sm">
-              There are other formulas in this photo — circle one to explain it instead.
+              {t.otherFormulas}
             </p>
           )}
-          <h2 className="sr-only">Symbols</h2>
+          <h2 className="sr-only">{t.symbols}</h2>
           {answer.symbols.map((symbol, index) => (
             <SymbolDetails key={`${index}-${symbol.latex}`} symbol={symbol} as="h3" size="small" />
           ))}
