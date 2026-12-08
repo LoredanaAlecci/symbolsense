@@ -13,7 +13,7 @@ export function QuickQuestions({ value, onChange }: QuickQuestionsProps) {
   return (
     <fieldset className="min-w-0">
       <legend className="sr-only">{messages.marking.questionsLegend}</legend>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="flex flex-wrap gap-2">
         {questionSchema.options.map((question) => (
           <label
             key={question}
