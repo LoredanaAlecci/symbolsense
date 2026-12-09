@@ -137,6 +137,13 @@ describe("explainPhoto", () => {
     expect(generate).toHaveBeenCalledTimes(1);
   });
 
+  it("turns a request that ran out of time into an unavailable error", async () => {
+    const timeout = new DOMException("This operation was aborted", "AbortError");
+    const generate = vi.fn<GenerateJson>().mockRejectedValue(timeout);
+    await expect(explainPhoto(symbolRequest, generate)).rejects.toBeInstanceOf(AiUnavailableError);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
   it("lets other failures through", async () => {
     const failure = new ApiError({ message: "internal", status: 500 });
     await expect(explainPhoto(symbolRequest, vi.fn<GenerateJson>().mockRejectedValue(failure))).rejects.toBe(failure);

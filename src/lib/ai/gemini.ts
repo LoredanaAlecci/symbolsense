@@ -125,6 +125,19 @@ function parseOutput<T>(schema: z.ZodType<T>, text: string | undefined): ParsedO
     : { ok: false, problem: describeIssues(result.error.issues).join(", ") };
 }
 
+/** A failed call as one of the errors above, or unchanged if it is unexpected. */
+function asAiError(error: unknown): unknown {
+  if (error instanceof ApiError && error.status === 429) return quotaError(error);
+  if (error instanceof ApiError && (error.status === 503 || error.status === 504)) {
+    return new AiUnavailableError(`Gemini unavailable (HTTP ${error.status})`);
+  }
+  // The SDK gave up waiting (TIMEOUT_MS): the same as Gemini's own 504.
+  if (error instanceof Error && error.name === "AbortError") {
+    return new AiUnavailableError("Gemini did not answer in time");
+  }
+  return error;
+}
+
 /** Asks once and retries once if the answer does not match the schema (SPEC 5.3). */
 async function askValidated<T>(schema: z.ZodType<T>, request: PhotoRequest, generate: GenerateJson): Promise<T> {
   const input = {
@@ -138,12 +151,8 @@ async function askValidated<T>(schema: z.ZodType<T>, request: PhotoRequest, gene
     try {
       text = await generate(input);
     } catch (error) {
-      if (error instanceof ApiError && error.status === 429) throw quotaError(error);
       // No retry: a busy model would most likely fail again, and failed calls still use quota.
-      if (error instanceof ApiError && (error.status === 503 || error.status === 504)) {
-        throw new AiUnavailableError(`Gemini unavailable (HTTP ${error.status})`);
-      }
-      throw error;
+      throw asAiError(error);
     }
     const output = parseOutput(schema, text);
     if (output.ok) return output.data;

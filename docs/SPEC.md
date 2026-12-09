@@ -220,9 +220,10 @@ usa solo el código y muestra su propio texto en el idioma elegido:
 | 503  | `ai_unavailable`  |
 | 500  | `server_error`    |
 
-Un 503 o 504 de Gemini (modelo saturado o sin respuesta a tiempo) no se reintenta: lo más
-probable es que vuelva a fallar, y en el plan gratuito las llamadas fallidas también gastan
-cuota.
+Un 503 o 504 de Gemini (modelo saturado o sin respuesta a tiempo), o una llamada que pasa de 60 s
+sin respuesta (el SDK la corta con un `AbortError`), se responde con 503 `ai_unavailable` y no se
+reintenta: lo más probable es que vuelva a fallar, y en el plan gratuito las llamadas fallidas
+también gastan cuota.
 
 ### 5.3 Uso de Gemini
 
