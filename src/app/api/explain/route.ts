@@ -19,13 +19,16 @@ function fromCache(response: ExplainResponse): ExplainResponse {
   return response.status === "ok" ? { ...response, source: "cache" } : response;
 }
 
-/** A failed call to Gemini as a friendly error; anything unexpected is logged without details. */
+/** A failed call to Gemini as a friendly error, logged without the photo, the note or the key. */
 function aiFailure(error: unknown): Response {
   if (error instanceof AiDailyQuotaError) return apiError("quota_exhausted");
   if (error instanceof AiRateLimitError) return apiError("rate_limited");
   if (error instanceof AiUnavailableError) return apiError("ai_unavailable");
-  if (error instanceof AiBadResponseError) return apiError("bad_ai_response");
-  // Never the photo, the note or the key.
+  if (error instanceof AiBadResponseError) {
+    // Its message lists only which fields broke the schema, never their content.
+    console.error("POST /api/explain bad AI response:", error.message);
+    return apiError("bad_ai_response");
+  }
   console.error("POST /api/explain failed:", describeFailure(error));
   return apiError("server_error");
 }

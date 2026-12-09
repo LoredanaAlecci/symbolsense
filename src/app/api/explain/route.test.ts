@@ -89,8 +89,19 @@ describe("POST /api/explain", () => {
     ["the AI answers nonsense", "AiBadResponseError", 502, "bad_ai_response"],
     ["the AI is overloaded", "AiUnavailableError", 503, "ai_unavailable"],
   ] as const)("answers %s with a friendly error", async (_label, failure, status, error) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
     explain.mockRejectedValue(new gemini[failure]("failed"));
     await expectError(await post(valid), status, error);
+    vi.restoreAllMocks();
+  });
+
+  it("logs which fields a bad AI response broke, without the user's data", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    explain.mockRejectedValue(new gemini.AiBadResponseError("Gemini returned invalid output twice (last: symbol.pitfall: too_small)"));
+    await expectError(await post({ ...valid, note: "private note" }), 502, "bad_ai_response");
+    expect(log).toHaveBeenCalledWith(expect.any(String), expect.stringContaining("symbol.pitfall: too_small"));
+    expect(JSON.stringify(log.mock.calls)).not.toMatch(/base64|private note/);
+    log.mockRestore();
   });
 
   it("hides unexpected errors behind a 500 and logs only their type", async () => {

@@ -68,6 +68,19 @@ describe("explainPhoto", () => {
     expect(generate).toHaveBeenCalledTimes(1);
   });
 
+  it("treats an empty pitfall or answer as left out", async () => {
+    const symbol = { ...symbolAnswer.symbol, pitfall: "", answer: " " };
+    const result = await explainPhoto(symbolRequest, answers(JSON.stringify({ ...symbolAnswer, symbol })));
+    expect(result).toMatchObject({ status: "ok", symbol: { latex: "\\bar{x}" } });
+    expect(result).not.toHaveProperty("symbol.pitfall");
+    expect(result).not.toHaveProperty("symbol.answer");
+
+    const symbols = [{ ...symbolAnswer.symbol, pitfall: "" }];
+    await expect(explainPhoto(fullRequest, answers(JSON.stringify({ ...fullAnswer, symbols })))).resolves.toMatchObject({
+      status: "ok",
+    });
+  });
+
   it("still rejects an answer without a status that is not complete", async () => {
     const generate = answers(JSON.stringify({ message: "?" }), JSON.stringify({ summary: "?" }));
     await expect(explainPhoto(fullRequest, generate)).rejects.toBeInstanceOf(AiBadResponseError);
@@ -87,11 +100,11 @@ describe("explainPhoto", () => {
 
   it("says which fields broke the schema, without their content", async () => {
     const secret = "the student's private words";
-    const broken = { ...fullAnswer, symbols: [{ ...symbolAnswer.symbol, pitfall: "" }], summary: secret, context: 7 };
+    const broken = { ...fullAnswer, symbols: [{ ...symbolAnswer.symbol, name: "" }], summary: secret, context: 7 };
     const generate = answers(JSON.stringify(broken), JSON.stringify(broken));
     const error = await explainPhoto(fullRequest, generate).catch((failure: unknown) => failure);
     expect(error).toBeInstanceOf(AiBadResponseError);
-    expect((error as Error).message).toContain("symbols.0.pitfall: too_small");
+    expect((error as Error).message).toContain("symbols.0.name: too_small");
     expect((error as Error).message).toContain("context: invalid_type");
     expect((error as Error).message).not.toContain(secret);
   });

@@ -98,6 +98,19 @@ function withStatus(json: unknown): unknown {
   return "status" in json || "message" in json ? json : { ...json, status: "ok" };
 }
 
+// The optional fields: Gemini may send them empty ("") instead of leaving them out.
+const OPTIONAL_TEXT = new Set(["pitfall", "answer"]);
+
+function withoutEmptyOptionals(json: unknown): unknown {
+  if (Array.isArray(json)) return json.map(withoutEmptyOptionals);
+  if (typeof json !== "object" || json === null) return json;
+  return Object.fromEntries(
+    Object.entries(json)
+      .filter(([key, value]) => !(OPTIONAL_TEXT.has(key) && typeof value === "string" && value.trim() === ""))
+      .map(([key, value]) => [key, withoutEmptyOptionals(value)]),
+  );
+}
+
 function parseOutput<T>(schema: z.ZodType<T>, text: string | undefined): ParsedOutput<T> {
   if (!text) return { ok: false, problem: "empty response" };
   let json: unknown;
@@ -106,7 +119,7 @@ function parseOutput<T>(schema: z.ZodType<T>, text: string | undefined): ParsedO
   } catch {
     return { ok: false, problem: "not JSON" };
   }
-  const result = schema.safeParse(withStatus(json));
+  const result = schema.safeParse(withStatus(withoutEmptyOptionals(json)));
   return result.success
     ? { ok: true, data: result.data }
     : { ok: false, problem: describeIssues(result.error.issues).join(", ") };
